@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FlockBook">
+  <meta name="application-name" content="FlockBook">
+  <meta name="theme-color" content="#111714">
+  <meta name="description" content="Evidencija ovaca — FlockBook">
+  <title>FlockBook 🐑</title>
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; background: #111714; }
+    body { height: 100%; background: #111714; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    #root { min-height: 100%; }
+    input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.8); opacity: 0.7; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    select option { background: #1c2620; color: #e8ede9; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a3830; border-radius: 2px; }
+    * { -webkit-tap-highlight-color: transparent; }
+    @media (display-mode: standalone) {
+      body {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as store from "./data/store";
 import { errorText } from "./utils/errors";
+import { displayName } from "./utils/names";
 import Toast from "./components/Toast";
 import ConfirmDialog from "./components/ConfirmDialog";
 
@@ -30,6 +31,9 @@ export function AppProvider({ children }) {
   // Pitanje s dva dugmeta. Koristi se kao: if (await ask({title, text, yes})) ...
   const ask = useCallback(q => new Promise(resolve => setQuestion({ ...q, resolve })), []);
   const answer = value => { question.resolve(value); setQuestion(null); };
+
+  const confirmDiscard = useCallback(() => ask({ title: "Odbaciti unos?", text: "Ono što ste unijeli nije sačuvano.",
+    yes: "Odbaci", no: "Nastavi unos", danger: true }), [ask]);
 
   // ── Podaci ────────────────────────────────────────────────────────────────
   const refresh = useCallback(async () => setFlock(await store.loadFlock()), []);
@@ -105,10 +109,11 @@ export function AppProvider({ children }) {
       loaded: flock !== null, startError, start, sheep, lastBackup: flock?.lastBackup || null,
       photoCount: flock?.photos.length || 0,
       sheepById, photosOf,
+      nameOf: s => displayName(s, sheepById),
       mainPhotoOf: s => photosOf(s.id).find(p => p.id === s.mainPhotoId) || photosOf(s.id)[0] || null,
-      refresh, save, ask, showToast,
+      refresh, save, ask, confirmDiscard, showToast,
     };
-  }, [flock, photosBySheep, startError, start, refresh, save, ask, showToast]);
+  }, [flock, photosBySheep, startError, start, refresh, save, ask, confirmDiscard, showToast]);
 
   return (
     <AppContext.Provider value={value}>

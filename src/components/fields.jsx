@@ -2,6 +2,11 @@
 import { useId, useState } from "react";
 import { G } from "../utils/styles";
 
+// Upozorenje ispod polja. Ne sprečava spremanje.
+function Hint({ text }) {
+  return text ? <div style={{fontSize:12,color:"#fbbf24",marginTop:5,lineHeight:1.4}}>⚠️ {text}</div> : null;
+}
+
 // Polje s natpisom. type: "text", "date", "decimal" (broj sa zarezom ili tačkom), "long" (više redova).
 // hint je upozorenje ispod polja.
 export function TextField({ label, value, onChange, type = "text", placeholder, hint }) {
@@ -13,13 +18,13 @@ export function TextField({ label, value, onChange, type = "text", placeholder, 
       {type === "long"
         ? <textarea {...common} rows={3} style={{...G.input,resize:"vertical"}}/>
         : <input {...common} type={type === "date" ? "date" : "text"} inputMode={type === "decimal" ? "decimal" : undefined} autoComplete="off"/>}
-      {hint && <div role="alert" style={{fontSize:12,color:"#fbbf24",marginTop:5,lineHeight:1.4}}>⚠️ {hint}</div>}
+      <Hint text={hint}/>
     </div>
   );
 }
 
 // options: ["Vakcina", ...] ili [["F","Žensko"], ...]
-export function SelectField({ label, value, onChange, options }) {
+export function SelectField({ label, value, onChange, options, hint }) {
   const id = useId();
   const pairs = options.map(o => (Array.isArray(o) ? o : [o, o]));
   // Stara vrijednost koje nema na popisu mora ostati vidljiva, inače bi se neprimjetno promijenila.
@@ -30,6 +35,7 @@ export function SelectField({ label, value, onChange, options }) {
       <select id={id} style={G.input} value={value} onChange={e => onChange(e.target.value)}>
         {pairs.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
       </select>
+      <Hint text={hint}/>
     </div>
   );
 }

@@ -1,19 +1,21 @@
 import { useApp } from "../AppContext";
 import { G, TITLE_FONT } from "../utils/styles";
+import { useUnsaved } from "../utils/unsaved";
 import { useBackButton } from "../utils/backButton";
 
 // Prozor koji se otvori s dna ekrana.
 // dirty = u prozoru ima nesačuvanog unosa, pa prije zatvaranja pitamo.
 // locked = radnja je u toku i prozor se ne smije zatvoriti.
 export default function Sheet({ title, subtitle, onClose, dirty, locked, children }) {
-  const { ask } = useApp();
+  const { confirmDiscard } = useApp();
 
   async function close() {
     if (locked) return;
-    if (dirty && !(await ask({ title: "Odbaciti unos?", text: "Ono što ste unijeli nije sačuvano.", yes: "Odbaci", no: "Nastavi unos", danger: true }))) return;
+    if (dirty && !(await confirmDiscard())) return;
     onClose();
   }
   useBackButton(close);
+  useUnsaved(dirty);
 
   return (
     <div style={G.overlay} onClick={e => e.target === e.currentTarget && close()}>

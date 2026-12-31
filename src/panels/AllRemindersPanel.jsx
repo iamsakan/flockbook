@@ -2,11 +2,10 @@ import { useApp } from "../AppContext";
 import Sheet from "../components/Sheet";
 import { URGENCY_STYLE } from "../utils/constants";
 import { daysFromNow, formatDate, reminderUrgency } from "../utils/dates";
-import { shortName } from "../utils/names";
 import { G } from "../utils/styles";
 
 export default function AllRemindersPanel({ onNavigate, onClose }) {
-  const { sheep } = useApp();
+  const { sheep, nameOf } = useApp();
   const all = sheep
     .flatMap(s => s.reminders.map(r => ({ ...r, owner: s })))
     .sort((a, b) => a.done !== b.done ? (a.done ? 1 : -1) : a.dueDate.localeCompare(b.dueDate));
@@ -28,7 +27,7 @@ export default function AllRemindersPanel({ onNavigate, onClose }) {
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
                 <div style={{flex:1}}>
                   <div style={{fontWeight:600,fontSize:14,marginBottom:2,textDecoration:r.done?"line-through":"none",color:r.done?"#6b7c6e":"#e8ede9"}}>{r.title}</div>
-                  <div style={{fontSize:12,color:"#7b9b82"}}>🐑 {shortName(r.owner)}</div>
+                  <div style={{fontSize:12,color:"#7b9b82"}}>🐑 {nameOf(r.owner)}</div>
                   <div style={{fontSize:12,color:"#6b7c6e",marginTop:2}}>{formatDate(r.dueDate)}</div>
                 </div>
                 <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}>

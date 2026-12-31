@@ -1,10 +1,12 @@
+import { useApp } from "../../AppContext";
 import { SheepAvatar } from "../../components/Photo";
 import { STATUS_STYLE } from "../../utils/constants";
 import { formatShort, getAge } from "../../utils/dates";
-import { displayName, lastWeights } from "../../utils/names";
+import { lastWeights } from "../../utils/names";
 import { S } from "../../utils/styles";
 
 export default function OffspringTab({ sheep, offspring, onOpen }) {
+  const { nameOf } = useApp();
   return (
     <div style={S.sec}>
       <div style={S.secTit}>Potomci u stadu ({offspring.length})</div>
@@ -25,7 +27,7 @@ export default function OffspringTab({ sheep, offspring, onOpen }) {
             <div style={{flex:1,minWidth:0}}>
               <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
                 {child.tagNumber && <span style={{...S.tag,fontSize:10,padding:"1px 6px"}}>#{child.tagNumber}</span>}
-                <span style={{fontWeight:600,fontSize:14,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{displayName(child)}</span>
+                <span style={{fontWeight:600,fontSize:14,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nameOf(child)}</span>
               </div>
               <div style={{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap"}}>
                 <span style={{background:isMother?"#1f2d1f":"#1e293b",color:isMother?"#86efac":"#7dd3fc",borderRadius:6,padding:"2px 7px",fontSize:10,fontWeight:700}}>{isMother ? "Majka" : "Otac"}</span>
@@ -35,7 +37,7 @@ export default function OffspringTab({ sheep, offspring, onOpen }) {
               </div>
             </div>
             <div style={{textAlign:"right",flexShrink:0}}>
-              {last ? <><div style={{fontWeight:700,fontSize:16,color:"#4ade80"}}>{last.weight}<span style={{fontSize:10}}>kg</span></div><div style={{fontSize:10,color:"#6b7c6e"}}>{formatShort(last.date)}</div></>
+              {last ? <><div style={{fontWeight:700,fontSize:16,color:"#4ade80"}}>{String(last.weight).replace(".", ",")}<span style={{fontSize:10}}>kg</span></div><div style={{fontSize:10,color:"#6b7c6e"}}>{formatShort(last.date)}</div></>
                 : <div style={{fontSize:11,color:"#6b7c6e"}}>Nema težine</div>}
             </div>
           </div>

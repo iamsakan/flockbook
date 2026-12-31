@@ -5,11 +5,10 @@ import Sheet from "../components/Sheet";
 import { FormError, SaveButton, SelectField, TextField } from "../components/fields";
 import { MEDICAL_TYPES } from "../utils/constants";
 import { today } from "../utils/dates";
-import { displayName } from "../utils/names";
 import { S } from "../utils/styles";
 
 export default function BatchMedicalPanel({ onClose }) {
-  const { sheep, save } = useApp();
+  const { sheep, save, nameOf } = useApp();
   const active = sheep.filter(s => s.status === "Aktivna");
   const [form, setForm] = useState(() => ({ date: today(), type: "Vakcina", name: "", vet: "", notes: "" }));
   const [selected, setSelected] = useState(() => active.map(s => s.id));
@@ -48,12 +47,12 @@ export default function BatchMedicalPanel({ onClose }) {
         {active.map(s => {
           const sel = selected.includes(s.id);
           return (
-            <div key={s.id} role="checkbox" aria-checked={sel} aria-label={displayName(s)} onClick={() => toggle(s.id)} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid #1e2a22",cursor:"pointer"}}>
+            <div key={s.id} role="checkbox" aria-checked={sel} aria-label={nameOf(s)} onClick={() => toggle(s.id)} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid #1e2a22",cursor:"pointer"}}>
               <div style={{width:22,height:22,borderRadius:6,border:`2px solid ${sel?"#4ade80":"#2a3830"}`,background:sel?"#4ade80":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
                 {sel && <span style={{color:"#0d1f14",fontSize:13,fontWeight:900}}>✓</span>}
               </div>
               <div style={{flex:1}}>
-                <div style={{fontWeight:600,fontSize:14}}>{displayName(s)}</div>
+                <div style={{fontWeight:600,fontSize:14}}>{nameOf(s)}</div>
                 <div style={{fontSize:12,color:"#6b7c6e"}}>{s.name && s.tagNumber ? `#${s.tagNumber} · ` : ""}{s.breed}</div>
               </div>
             </div>

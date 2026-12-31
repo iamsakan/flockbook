@@ -4,7 +4,7 @@ import { SheepAvatar } from "../components/Photo";
 import PhotoViewer from "../components/PhotoViewer";
 import { BACKUP_REMINDER_DAYS, STATUS_OPTIONS, STATUS_STYLE } from "../utils/constants";
 import { daysFromNow, formatDate, getAge, toDateText } from "../utils/dates";
-import { displayName, lastWeights } from "../utils/names";
+import { SEX_SYMBOL, lastWeights } from "../utils/names";
 import { G, S } from "../utils/styles";
 
 const needsAttention = r => !r.done && daysFromNow(r.dueDate) <= 7;
@@ -33,27 +33,29 @@ function BackupBanner({ onOpen }) {
 }
 
 function SheepCard({ sheep, offspringCount, onOpen, onPhoto }) {
-  const photo = useApp().mainPhotoOf(sheep);
+  const { mainPhotoOf, nameOf } = useApp();
+  const photo = mainPhotoOf(sheep);
   const [latest, previous] = lastWeights(sheep);
   const diff = latest && previous ? latest.weight - previous.weight : null;
   const pending = sheep.reminders.filter(r => !r.done).length;
   const hasAlert = sheep.reminders.some(needsAttention);
   const ss = STATUS_STYLE[sheep.status] || STATUS_STYLE.Aktivna;
   return (
-    <div role="button" aria-label={displayName(sheep)} data-testid="ovca" style={S.card(hasAlert, sheep.status)} onClick={onOpen}>
+    <div role="button" aria-label={nameOf(sheep)} data-testid="ovca" style={S.card(hasAlert, sheep.status)} onClick={onOpen}>
       <div style={{position:"relative",flexShrink:0,cursor:photo?"zoom-in":"pointer"}} onClick={photo ? e => { e.stopPropagation(); onPhoto(photo); } : undefined}>
         <SheepAvatar sheep={sheep} size={70} style={{border:"2px solid #2a3830"}}/>
         {hasAlert && <span aria-hidden="true" style={{position:"absolute",top:-4,right:-4,background:"#fbbf24",color:"#111714",fontWeight:700,borderRadius:8,fontSize:10,width:16,height:16,display:"flex",alignItems:"center",justifyContent:"center"}}>!</span>}
       </div>
       <div style={{flex:1,minWidth:0}}>
         <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
-          {sheep.tagNumber && <span style={S.tag}>#{sheep.tagNumber}</span>}
-          <span style={{fontWeight:600,fontSize:15,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{displayName(sheep)}</span>
+          {sheep.tagNumber ? <span style={S.tag}>#{sheep.tagNumber}</span>
+            : <span style={S.sexBadge(sheep.sex)}>{SEX_SYMBOL[sheep.sex]}</span>}
+          <span style={{fontWeight:600,fontSize:15,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nameOf(sheep)}</span>
         </div>
         <div style={{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap"}}>
           {sheep.breed && <span style={S.pill}>{sheep.breed}</span>}
           {sheep.status !== "Aktivna" && <span style={{background:ss.bg,color:ss.color,borderRadius:20,padding:"2px 8px",fontSize:11,fontWeight:600}}>{sheep.status}</span>}
-          <span style={{fontSize:12,color:"#6b7c6e"}}>{getAge(sheep.birthDate)}</span>
+          <span style={{fontSize:12,color:"#6b7c6e"}}>{sheep.birthDate && getAge(sheep.birthDate)}</span>
           {sheep.medicals.length > 0 && <span style={{fontSize:12,color:"#7dd3fc"}}>💉{sheep.medicals.length}</span>}
           {pending > 0 && <span style={{fontSize:12,color:hasAlert?"#fbbf24":"#6b7c6e"}}>🔔{pending}</span>}
           {offspringCount > 0 && <span style={{fontSize:12,color:"#c4b5fd"}}>👶{offspringCount}</span>}
@@ -61,8 +63,8 @@ function SheepCard({ sheep, offspringCount, onOpen, onPhoto }) {
       </div>
       <div style={{textAlign:"right",flexShrink:0}}>
         {latest ? <>
-          <div style={{fontWeight:700,fontSize:18,color:"#4ade80"}}>{latest.weight}<span style={{fontSize:11}}>kg</span></div>
-          {diff !== null && <div style={{fontSize:11,color:diff>=0?"#4ade80":"#f87171"}}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1)}</div>}
+          <div style={{fontWeight:700,fontSize:18,color:"#4ade80"}}>{String(latest.weight).replace(".", ",")}<span style={{fontSize:11}}>kg</span></div>
+          {diff !== null && <div style={{fontSize:11,color:diff>=0?"#4ade80":"#f87171"}}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1).replace(".", ",")}</div>}
         </> : <div style={{fontSize:12,color:"#6b7c6e"}}>Nema težine</div>}
       </div>
     </div>
@@ -71,7 +73,7 @@ function SheepCard({ sheep, offspringCount, onOpen, onPhoto }) {
 
 // filter = {search, status}; čuva ga App da ostane isti kad se korisnik vrati s profila.
 export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel, onAdd }) {
-  const { sheep } = useApp();
+  const { sheep, nameOf } = useApp();
   const [viewing, setViewing] = useState(null);   // {photo, name}
 
   const offspringCount = useMemo(() => {
@@ -82,7 +84,7 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
 
   const q = filter.search.trim().toLowerCase();
   const filtered = sheep.filter(s => (filter.status === "Sve" || s.status === filter.status) &&
-    [displayName(s), s.tagNumber, s.breed].some(text => text.toLowerCase().includes(q)));
+    [nameOf(s), s.tagNumber, s.breed].some(text => text.toLowerCase().includes(q)));
   const alertCount = sheep.flatMap(s => s.reminders).filter(needsAttention).length;
 
   const boxes = [
@@ -91,6 +93,8 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
     {label:"Ovnovi", value:sheep.filter(s => s.sex === "M").length, icon:"♂"},
     {label:"Aktivne",value:sheep.filter(s => s.status === "Aktivna").length, icon:"✅"},
   ];
+  const unknown = sheep.filter(s => s.sex === "N").length;
+  if (unknown > 0) boxes.splice(3, 0, {label:"Spol nepoz.", value:unknown, icon:"?"});
 
   return (
     <div style={S.app}>
@@ -136,7 +140,7 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
           </div>
         )}
         {sheep.length > 0 && filtered.length === 0 && <p style={{...G.empty,padding:40,fontSize:14}}>Nema pronađenih ovaca.</p>}
-        {filtered.map(s => <SheepCard key={s.id} sheep={s} offspringCount={offspringCount.get(s.id) || 0} onOpen={() => onOpenSheep(s.id)} onPhoto={photo => setViewing({ photo, name: displayName(s) })}/>)}
+        {filtered.map(s => <SheepCard key={s.id} sheep={s} offspringCount={offspringCount.get(s.id) || 0} onOpen={() => onOpenSheep(s.id)} onPhoto={photo => setViewing({ photo, name: nameOf(s) })}/>)}
       </div>
       {viewing && <PhotoViewer {...viewing} onClose={() => setViewing(null)}/>}
     </div>

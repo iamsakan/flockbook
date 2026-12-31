@@ -107,6 +107,21 @@ export const restoreRecord = (sheepId, list, record) => changeSheep(sheepId, she
   if (!sheep[list].some(r => r.id === record.id)) sheep[list].push(record);
 });
 
+// Upiše jagnjenje i, ako je traženo, otvori profile za jagnjad. Sve odjednom ili ništa.
+// lambingId: ID postojećeg zapisa, ili undefined za novi.
+// newLambs: [{sex, tagNumber}]. lambIdsToSync: postojeći profili kojima se mijenja datum i otac.
+export const saveLambing = (motherId, lambingId, record, newLambs = [], lambIdsToSync = []) =>
+  db.transaction("rw", db.sheep, async () => {
+    if (lambingId) await updateRecord(motherId, "lambings", lambingId, record);
+    else lambingId = (await addRecord(motherId, "lambings", record)).id;
+
+    const mother = await db.sheep.get(motherId);
+    const shared = { birthDate: record.date, fatherId: record.ramId || null };
+    await db.sheep.bulkAdd(newLambs.map((lamb, index) =>
+      normalizeSheep({ ...lamb, ...shared, motherId, lambingId, breed: mother.breed }, index)));
+    for (const id of lambIdsToSync) await changeSheep(id, sheep => Object.assign(sheep, shared));
+  });
+
 // ── Slike ────────────────────────────────────────────────────────────────────
 
 export const addPhotos = (sheepId, photos) =>

@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { useApp } from "../../AppContext";
 import * as store from "../../data/store";
-import { FormError, SaveButton, SelectField, TextField } from "../../components/fields";
+import { RecordActions, useRemoveRecord } from "../../components/RecordActions";
+import FormBox from "../../components/FormBox";
+import { SelectField, TextField } from "../../components/fields";
 import { REMINDER_TYPES, URGENCY_STYLE } from "../../utils/constants";
 import { daysFromNow, formatDate, reminderUrgency, today } from "../../utils/dates";
 import { G, S } from "../../utils/styles";
 
-function ReminderForm({ sheepId, onDone }) {
+// Novi podsjetnik (bez "record") ili uređivanje postojećeg.
+function ReminderForm({ sheepId, record, onDone }) {
   const { save } = useApp();
-  const [form, setForm] = useState(() => ({ title: "", type: "Vakcina", dueDate: today(), done: false }));
+  const [form, setForm] = useState(() => ({ title: "", type: "Vakcina", dueDate: today(), done: false, ...record }));
   const [error, setError] = useState("");
   const set = field => value => setForm(f => ({ ...f, [field]: value }));
 
@@ -16,26 +19,22 @@ function ReminderForm({ sheepId, onDone }) {
     if (!form.title.trim()) return setError("Unesite naslov podsjetnika.");
     if (!form.dueDate) return setError("Unesite rok.");
     setError("");
-    if (await save(() => store.addRecord(sheepId, "reminders", form))) onDone();
+    if (await save(() => record ? store.updateRecord(sheepId, "reminders", record.id, form) : store.addRecord(sheepId, "reminders", form))) onDone();
   }
 
   return (
-    <div style={S.formBox}>
-      <div style={{display:"grid",gap:10}}>
-        <TextField label="Naslov *" placeholder="npr. Godišnja vakcina" value={form.title} onChange={set("title")}/>
-        <SelectField label="Vrsta" value={form.type} onChange={set("type")} options={REMINDER_TYPES}/>
-        <TextField label="Rok" type="date" value={form.dueDate} onChange={set("dueDate")}/>
-      </div>
-      <FormError text={error}/>
-      <SaveButton onSave={submit}>Sačuvaj podsjetnik</SaveButton>
-      <button style={G.cancelBtn} onClick={onDone}>Odustani</button>
-    </div>
+    <FormBox values={form} saveLabel="Sačuvaj podsjetnik" error={error} onSave={submit} onClose={onDone}>
+      <TextField label="Naslov *" placeholder="npr. Godišnja vakcina" value={form.title} onChange={set("title")}/>
+      <SelectField label="Vrsta" value={form.type} onChange={set("type")} options={REMINDER_TYPES}/>
+      <TextField label="Rok" type="date" value={form.dueDate} onChange={set("dueDate")}/>
+    </FormBox>
   );
 }
 
 export default function RemindersTab({ sheep }) {
   const { save } = useApp();
-  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(null);   // null, "new" ili ID zapisa
+  const remove = useRemoveRecord(sheep.id, "reminders");
   const sorted = [...sheep.reminders].sort((a, b) =>
     a.done !== b.done ? (a.done ? 1 : -1) : (a.dueDate || "").localeCompare(b.dueDate || ""));
   const toggle = r => save(() => store.updateRecord(sheep.id, "reminders", r.id, { done: !r.done }));
@@ -44,11 +43,12 @@ export default function RemindersTab({ sheep }) {
     <div style={S.sec}>
       <div style={S.secHdr}>
         <div style={S.secTit}>Podsjetnici i alarmi</div>
-        <button style={S.actionBtn} onClick={() => setAdding(v => !v)}>+ Dodaj</button>
+        <button style={S.actionBtn} onClick={() => setEditing(editing === "new" ? null : "new")}>+ Dodaj</button>
       </div>
-      {adding && <ReminderForm sheepId={sheep.id} onDone={() => setAdding(false)}/>}
-      {sorted.length === 0 && !adding && <p style={G.empty}>Nema podsjetnika.</p>}
+      {editing === "new" && <ReminderForm sheepId={sheep.id} onDone={() => setEditing(null)}/>}
+      {sorted.length === 0 && !editing && <p style={G.empty}>Nema podsjetnika.</p>}
       {sorted.map(r => {
+        if (editing === r.id) return <ReminderForm key={r.id} sheepId={sheep.id} record={r} onDone={() => setEditing(null)}/>;
         const us = URGENCY_STYLE[reminderUrgency(r.dueDate, r.done)], d = daysFromNow(r.dueDate);
         return (
           <div key={r.id} style={{background:us.bg,border:`1px solid ${us.border}`,borderRadius:12,padding:"12px 14px",marginBottom:8}}>
@@ -68,6 +68,7 @@ export default function RemindersTab({ sheep }) {
                   {!r.done && <span style={{color:d<0?"#f87171":d<=7?"#fbbf24":"#6b7c6e"}}>· {d < 0 ? `${-d} d kasni` : d === 0 ? "Danas!" : `za ${d} d`}</span>}
                 </div>
               </div>
+              <RecordActions label={r.title} onEdit={() => setEditing(r.id)} onDelete={() => remove(r, r.title)}/>
             </div>
           </div>
         );

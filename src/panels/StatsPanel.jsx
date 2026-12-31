@@ -1,8 +1,9 @@
 import { useApp } from "../AppContext";
 import Sheet from "../components/Sheet";
-import { GESTATION_DAYS, STATUS_STYLE } from "../utils/constants";
-import { addDays, daysFromNow, formatDate, reminderUrgency, today } from "../utils/dates";
-import { displayName, lastWeights } from "../utils/names";
+import { STATUS_STYLE } from "../utils/constants";
+import { formatDate, reminderUrgency, today } from "../utils/dates";
+import { expectedBirth } from "../utils/family";
+import { lastWeights } from "../utils/names";
 import { S } from "../utils/styles";
 
 function StatRow({ label, value, sub, color = "#4ade80" }) {
@@ -18,7 +19,7 @@ function StatRow({ label, value, sub, color = "#4ade80" }) {
 }
 
 export default function StatsPanel({ onClose }) {
-  const { sheep } = useApp();
+  const { sheep, nameOf } = useApp();
   const year = today().slice(0, 4);
   const active = sheep.filter(s => s.status === "Aktivna");
   const weighed = active.filter(s => s.weights.length > 0);
@@ -31,10 +32,8 @@ export default function StatsPanel({ onClose }) {
   const reminders = sheep.flatMap(s => s.reminders).map(r => reminderUrgency(r.dueDate, r.done));
   const late = reminders.filter(u => u === "overdue").length, soon = reminders.filter(u => u === "soon").length;
   const births = sheep
-    .filter(s => s.matingDate && s.sex === "F")
-    .map(s => ({ sheep: s, date: addDays(s.matingDate, GESTATION_DAYS) }))
-    .map(b => ({ ...b, days: daysFromNow(b.date) }))
-    .filter(b => b.days > -14 && b.days < 60)
+    .map(s => ({ sheep: s, ...expectedBirth(s) }))
+    .filter(b => b.date && b.days > -14 && b.days < 60)
     .sort((a, b) => a.days - b.days);
 
   return (
@@ -58,7 +57,7 @@ export default function StatsPanel({ onClose }) {
           <div key={s.id} style={S.purpleBox}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
-                <div style={{fontWeight:600,fontSize:14,color:"#e8ede9"}}>{displayName(s)}</div>
+                <div style={{fontWeight:600,fontSize:14,color:"#e8ede9"}}>{nameOf(s)}</div>
                 <div style={{fontSize:12,color:"#c4b5fd",marginTop:2}}>Parenje: {formatDate(s.matingDate)}</div>
               </div>
               <div style={{textAlign:"right"}}>

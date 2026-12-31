@@ -4,6 +4,8 @@ export function parsePositive(text) {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
+export const kgText = weight => `${String(weight).replace(".", ",")} kg`;
+
 export function formatSize(bytes) {
   if (bytes === undefined) return "nepoznato";
   const mb = bytes / (1024 * 1024);

@@ -1,94 +1,110 @@
 import { useState } from "react";
 import { useApp } from "../../AppContext";
+import LambingForm, { LAMB_SEX } from "./LambingForm";
 import * as store from "../../data/store";
-import { FormError, SaveButton, SelectField, TextField } from "../../components/fields";
+import { SheepAvatar } from "../../components/Photo";
+import { RecordActions, useRemoveRecord } from "../../components/RecordActions";
+import { SaveButton, TextField } from "../../components/fields";
 import { GESTATION_DAYS } from "../../utils/constants";
-import { addDays, daysFromNow, formatDate, newestFirst, today } from "../../utils/dates";
-import { displayName, shortName } from "../../utils/names";
+import { formatDate, newestFirst } from "../../utils/dates";
+import { birthAfterMating, expectedBirth, lambsOf } from "../../utils/family";
 import { G, S } from "../../utils/styles";
+import { useUnsaved } from "../../utils/unsaved";
 
-export const LAMB_SEX = { F: "Žensko", M: "Muško", Mixed: "Mješovito", "?": "Nepoznato" };
-
-function LambingForm({ sheepId, onDone }) {
-  const { sheep, sheepById, save } = useApp();
-  const rams = sheep.filter(s => s.sex === "M" && s.status === "Aktivna");
-  const [form, setForm] = useState(() => ({ date: today(), ramId: "", lambCount: "1", lambSex: "F", notes: "" }));
-  const [error, setError] = useState("");
-  const set = field => value => setForm(f => ({ ...f, [field]: value }));
-
-  async function submit() {
-    if (!form.date) return setError("Unesite datum jagnjenja.");
-    if (!(Number(form.lambCount) >= 1)) return setError("Unesite broj janjadi.");
-    setError("");
-    const ram = sheepById.get(form.ramId);
-    const record = { ...form, lambCount: Number(form.lambCount), ramName: ram ? shortName(ram) : "Nepoznat" };
-    if (await save(() => store.addRecord(sheepId, "lambings", record))) onDone();
-  }
-
+function MatingBox({ sheep }) {
+  const { save } = useApp();
+  const [date, setDate] = useState(sheep.matingDate || "");
+  const changed = date !== (sheep.matingDate || "");
+  useUnsaved(changed);
+  const birth = expectedBirth(sheep), done = birthAfterMating(sheep);
   return (
-    <div style={S.formBox}>
-      <div style={{display:"grid",gap:10}}>
-        <TextField label="Datum jagnjenja *" type="date" value={form.date} onChange={set("date")}/>
-        <SelectField label="Ovan (opcionalno)" value={form.ramId} onChange={set("ramId")} options={[["", "Nepoznat / nije zabilježen"], ...rams.map(r => [r.id, displayName(r)])]}/>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-          <TextField label="Broj janjadi" type="decimal" value={form.lambCount} onChange={set("lambCount")}/>
-          <SelectField label="Spol janjadi" value={form.lambSex} onChange={set("lambSex")} options={Object.entries(LAMB_SEX)}/>
+    <div style={{...S.purpleBox,borderRadius:14,padding:"14px 16px",marginBottom:14}}>
+      <div style={{...S.secTit,color:"#c4b5fd"}}>Parenje</div>
+      <TextField label="Datum posljednjeg parenja" type="date" value={date} onChange={setDate}/>
+      {changed && <SaveButton onSave={() => save(() => store.updateSheep(sheep.id, { matingDate: date || null }))}>Sačuvaj datum parenja</SaveButton>}
+      {!changed && birth && (
+        <div style={{marginTop:12,background:"#2d1f4e",borderRadius:10,padding:"12px 14px"}}>
+          <div style={{fontSize:12,color:"#c4b5fd",marginBottom:4}}>Očekivani datum poroda (+ {GESTATION_DAYS} dana)</div>
+          <div style={{fontSize:18,fontWeight:700,color:"#e8ede9"}}>{formatDate(birth.date)}</div>
+          <div style={{fontSize:13,marginTop:4,fontWeight:600,color:birth.days<0?"#f87171":birth.days===0?"#4ade80":"#c4b5fd"}}>
+            {birth.days < 0 ? `⚠️ Kasni ${-birth.days} dana` : birth.days === 0 ? "🐣 Danas!" : `Za ${birth.days} dana`}
+          </div>
         </div>
-        <TextField label="Napomena" placeholder="npr. Jedno janje slabije" value={form.notes} onChange={set("notes")}/>
-      </div>
-      <FormError text={error}/>
-      <SaveButton onSave={submit}>Sačuvaj zapis jagnjenja</SaveButton>
-      <button style={G.cancelBtn} onClick={onDone}>Odustani</button>
+      )}
+      {!changed && done && sheep.sex !== "M" && <div style={{marginTop:10,fontSize:13,color:"#86efac"}}>✓ Poslije ovog parenja ojagnjila se {formatDate(done.date)}</div>}
     </div>
   );
 }
 
-function MatingBox({ sheep }) {
-  const { save } = useApp();
-  const expected = sheep.matingDate ? addDays(sheep.matingDate, GESTATION_DAYS) : null;
-  const days = expected ? daysFromNow(expected) : 0;
+function LambingCard({ lambing: l, title, lambs = [], onOpen, children }) {
+  const { nameOf } = useApp();
   return (
-    <div style={{...S.purpleBox,borderRadius:14,padding:"14px 16px",marginBottom:14}}>
-      <div style={{...S.secTit,color:"#c4b5fd"}}>Parenje</div>
-      <TextField label="Datum posljednjeg parenja" type="date" value={sheep.matingDate || ""} onChange={value => save(() => store.updateSheep(sheep.id, { matingDate: value || null }))}/>
-      {expected && (
-        <div style={{marginTop:12,background:"#2d1f4e",borderRadius:10,padding:"12px 14px"}}>
-          <div style={{fontSize:12,color:"#c4b5fd",marginBottom:4}}>Očekivani datum poroda (+ {GESTATION_DAYS} dana)</div>
-          <div style={{fontSize:18,fontWeight:700,color:"#e8ede9"}}>{formatDate(expected)}</div>
-          <div style={{fontSize:13,marginTop:4,fontWeight:600,color:days<0?"#f87171":days===0?"#4ade80":"#c4b5fd"}}>
-            {days < 0 ? `⚠️ Kasni ${-days} dana` : days === 0 ? "🐣 Danas!" : `Za ${days} dana`}
-          </div>
+    <div style={S.purpleBox}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:8}}>
+        <span style={{background:"#302848",color:"#c4b5fd",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>🐣 Jagnjenje</span>
+        <span style={{fontSize:12,color:"#8fa394",flex:1}}>{formatDate(l.date)}</span>
+        {children}
+      </div>
+      <div style={{fontWeight:600,fontSize:15,marginBottom:4}}>{title}</div>
+      {l.ramName && l.ramName !== "Nepoznat" && <div style={{fontSize:12,color:"#7b9b82"}}>🐏 Ovan: {l.ramName}</div>}
+      {l.notes && <div style={{fontSize:12,color:"#a3c9ab",marginTop:4}}>{l.notes}</div>}
+      {lambs.length > 0 && (
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
+          {lambs.map(lamb => (
+            <button key={lamb.id} onClick={() => onOpen(lamb.id)} style={{...S.sexBadge(lamb.sex),border:"none",display:"flex",alignItems:"center",gap:6,padding:"5px 9px",cursor:"pointer",fontFamily:"inherit",fontSize:12}}>
+              <SheepAvatar sheep={lamb} size={26} style={{borderRadius:6}}/>{nameOf(lamb)} →
+            </button>
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-export default function LambingTab({ sheep }) {
-  const [adding, setAdding] = useState(false);
-  const isRam = sheep.sex === "M";
+const lambsText = l => `${l.lambCount} ${l.lambCount === 1 ? "janje" : "janjadi"} · ${LAMB_SEX[l.lambSex] || "Nepoznato"}`;
+
+// Kod ovna: jagnjenja svih ovaca u kojima je on upisan kao otac.
+function RamLambings({ ram, onOpen }) {
+  const { sheep, nameOf } = useApp();
+  const list = sheep.flatMap(ewe => ewe.lambings.filter(l => l.ramId === ram.id).map(l => ({ ...l, ewe }))).sort(newestFirst);
+  return (
+    <>
+      <div style={S.secTit}>Jagnjenja ovaca koje je oplodio</div>
+      {list.length === 0 && <p style={G.empty}>Nema zapisa. Jagnjenje se upisuje na profilu ovce, gdje se bira i ovan.</p>}
+      {list.map(l => <LambingCard key={l.ewe.id + l.id} lambing={{ ...l, ramName: "" }} title={`${nameOf(l.ewe)} · ${lambsText(l)}`} lambs={lambsOf(l, l.ewe, sheep)} onOpen={onOpen}/>)}
+    </>
+  );
+}
+
+export default function LambingTab({ sheep, onOpen }) {
+  const { sheep: flock } = useApp();
+  const [editing, setEditing] = useState(null);   // null, "new" ili ID zapisa
+  const remove = useRemoveRecord(sheep.id, "lambings");
+  const canAdd = sheep.sex === "F";
   const sorted = [...sheep.lambings].sort(newestFirst);
+
   return (
     <div style={S.sec}>
-      <MatingBox sheep={sheep}/>
-      <div style={S.secHdr}>
-        <div style={S.secTit}>Zapisi jagnjenja</div>
-        {!isRam && <button style={S.actionBtn} onClick={() => setAdding(v => !v)}>+ Dodaj</button>}
-      </div>
-      {isRam && <div style={{background:"#1c2620",border:"1px solid #2a3830",borderRadius:12,padding:14,marginBottom:12,fontSize:13,color:"#7b9b82"}}>🐏 Zapisi jagnjenja se vode na ovcama. Pogledajte koje ovce je ovaj ovan oplodio.</div>}
-      {!isRam && adding && <LambingForm sheepId={sheep.id} onDone={() => setAdding(false)}/>}
-      {sorted.length === 0 && !isRam && !adding && <p style={G.empty}>Nema zapisa jagnjenja.</p>}
-      {sorted.map(l => (
-        <div key={l.id} style={S.purpleBox}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-            <span style={{background:"#302848",color:"#c4b5fd",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>🐣 Jagnjenje</span>
-            <span style={{fontSize:12,color:"#6b7c6e"}}>{formatDate(l.date)}</span>
-          </div>
-          <div style={{fontWeight:600,fontSize:15,marginBottom:4}}>{l.lambCount} {l.lambCount === 1 ? "janje" : "janjadi"} · {LAMB_SEX[l.lambSex] || "Nepoznato"}</div>
-          {l.ramName && l.ramName !== "Nepoznat" && <div style={{fontSize:12,color:"#7b9b82"}}>🐏 Ovan: {l.ramName}</div>}
-          {l.notes && <div style={{fontSize:12,color:"#a3c9ab",marginTop:4}}>{l.notes}</div>}
+      <MatingBox key={sheep.matingDate} sheep={sheep}/>
+      {sheep.sex === "M" && <RamLambings ram={sheep} onOpen={onOpen}/>}
+      {/* Zapisi se prikazuju i kad spol nije "Žensko", da se ne izgube ako je spol pogrešno promijenjen. */}
+      {(sheep.sex !== "M" || sorted.length > 0) && (
+        <div style={S.secHdr}>
+          <div style={S.secTit}>Zapisi jagnjenja</div>
+          {canAdd && <button style={S.actionBtn} onClick={() => setEditing(editing === "new" ? null : "new")}>+ Dodaj</button>}
         </div>
-      ))}
+      )}
+      {sheep.sex === "N" && <p style={{...G.empty,padding:"8px 0 14px"}}>Spol nije poznat. Da biste upisali jagnjenje, dodirnite „Uredi“ na vrhu profila i izaberite „Žensko“.</p>}
+      {editing === "new" && <LambingForm mother={sheep} onDone={() => setEditing(null)}/>}
+      {sorted.length === 0 && canAdd && !editing && <p style={G.empty}>Nema zapisa jagnjenja.</p>}
+      {sorted.map(l => editing === l.id
+        ? <LambingForm key={l.id} mother={sheep} lambing={l} onDone={() => setEditing(null)}/>
+        : (
+          <LambingCard key={l.id} lambing={l} title={lambsText(l)} lambs={lambsOf(l, sheep, flock)} onOpen={onOpen}>
+            <RecordActions label={`Jagnjenje ${formatDate(l.date)}`} onEdit={() => setEditing(l.id)}
+              onDelete={() => remove(l, `Jagnjenje ${formatDate(l.date)}`, "Profili jagnjadi ostaju u stadu.")}/>
+          </LambingCard>
+        ))}
     </div>
   );
 }

@@ -2,7 +2,8 @@ import { useApp } from "../../AppContext";
 import * as store from "../../data/store";
 import { SheepAvatar } from "../../components/Photo";
 import { formatDate, getAge } from "../../utils/dates";
-import { lastWeights, shortName } from "../../utils/names";
+import { SEX_TEXT, lastWeights } from "../../utils/names";
+import { kgText } from "../../utils/numbers";
 import { G, S } from "../../utils/styles";
 
 function InfoRow({ label, value }) {
@@ -10,13 +11,14 @@ function InfoRow({ label, value }) {
 }
 
 function ParentRow({ label, parent, unknown, color, onOpen, onEdit }) {
+  const { nameOf } = useApp();
   return (
     <div style={S.infoRow}>
       <span style={{color:"#7b9b82"}}>{label}</span>
       <div style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
         {parent ? <>
           <SheepAvatar sheep={parent} size={28} style={{borderRadius:6}}/>
-          <span role="link" style={{color,fontWeight:600,cursor:"pointer"}} onClick={() => onOpen(parent.id)}>{shortName(parent)} →</span>
+          <button style={{background:"none",border:"none",padding:"6px 0",fontFamily:"inherit",fontSize:14,textAlign:"right",color,fontWeight:600,cursor:"pointer"}} onClick={() => onOpen(parent.id)}>{nameOf(parent)} →</button>
         </> : <span style={{color:"#6b7c6e"}}>{unknown}</span>}
         <button onClick={onEdit} aria-label={`Uredi: ${label}`} style={S.editBtn(color)}>Uredi</button>
       </div>
@@ -25,12 +27,12 @@ function ParentRow({ label, parent, unknown, color, onOpen, onEdit }) {
 }
 
 export default function OverviewTab({ sheep, offspring, onOpen, onPickParent, onEditSale, onDeleted }) {
-  const { sheepById, save, ask } = useApp();
+  const { sheepById, nameOf, save, ask } = useApp();
   const [last] = lastWeights(sheep);
   const sale = sheep.saleInfo;
 
   async function remove() {
-    const ok = await ask({ title: "Obrisati ovu ovcu?", yes: "Obriši", danger: true,
+    const ok = await ask({ title: `Obrisati: ${nameOf(sheep)}?`, yes: "Obriši", danger: true,
       text: "Brišu se svi njeni podaci: slike, težine, medicinski zapisi, podsjetnici i jagnjenja." });
     if (!ok) return;
     if (await save(() => store.deleteSheep(sheep.id), { text: "Ovca je obrisana", undo: () => store.restoreSheep(sheep.id) })) onDeleted();
@@ -39,15 +41,15 @@ export default function OverviewTab({ sheep, offspring, onOpen, onPickParent, on
   return (
     <div style={S.sec}>
       <div style={S.secTit}>Podaci</div>
-      <InfoRow label="Broj oznake" value={`#${sheep.tagNumber}`}/>
+      <InfoRow label="Broj oznake" value={sheep.tagNumber ? `#${sheep.tagNumber}` : "Nema"}/>
       <InfoRow label="Ime" value={sheep.name || "—"}/>
       <InfoRow label="Pasmina" value={sheep.breed || "—"}/>
-      <InfoRow label="Spol" value={sheep.sex === "M" ? "Ovan (♂)" : "Ovca (♀)"}/>
+      <InfoRow label="Spol" value={SEX_TEXT[sheep.sex]}/>
       <InfoRow label="Status" value={sheep.status}/>
       <InfoRow label="Datum rođenja" value={formatDate(sheep.birthDate)}/>
       <InfoRow label="Starost" value={getAge(sheep.birthDate)}/>
       <InfoRow label="Boja" value={sheep.color || "—"}/>
-      <InfoRow label="Posljednja težina" value={last ? `${last.weight} kg (${formatDate(last.date)})` : "Nema zapisa"}/>
+      <InfoRow label="Posljednja težina" value={last ? `${kgText(last.weight)} (${formatDate(last.date)})` : "Nema zapisa"}/>
       <InfoRow label="Zapisi težine" value={sheep.weights.length}/>
       <InfoRow label="Medicinski zapisi" value={sheep.medicals.length}/>
       <InfoRow label="Aktivni podsjetnici" value={sheep.reminders.filter(r => !r.done).length}/>

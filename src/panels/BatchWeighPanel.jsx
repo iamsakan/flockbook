@@ -4,12 +4,11 @@ import * as store from "../data/store";
 import Sheet from "../components/Sheet";
 import { FormError, SaveButton, TextField } from "../components/fields";
 import { today } from "../utils/dates";
-import { displayName } from "../utils/names";
 import { parsePositive } from "../utils/numbers";
 import { G } from "../utils/styles";
 
 export default function BatchWeighPanel({ onClose }) {
-  const { sheep, save } = useApp();
+  const { sheep, save, nameOf } = useApp();
   const [date, setDate] = useState(today);
   const [weights, setWeights] = useState({});   // {idOvce: "uneseni tekst"}
   const [error, setError] = useState("");
@@ -19,7 +18,7 @@ export default function BatchWeighPanel({ onClose }) {
   async function submit() {
     const wrong = filled.filter(s => parsePositive(weights[s.id]) === null);
     if (!date) return setError("Unesite datum.");
-    if (wrong.length) return setError("Težina nije ispravan broj: " + wrong.map(displayName).join(", "));
+    if (wrong.length) return setError("Težina nije ispravan broj: " + wrong.map(nameOf).join(", "));
     setError("");
     const entries = filled.map(s => ({ sheepId: s.id, record: { date, weight: parsePositive(weights[s.id]) } }));
     if (await save(() => store.addRecordToMany("weights", entries))) onClose();
@@ -32,10 +31,10 @@ export default function BatchWeighPanel({ onClose }) {
         {active.map(s => (
           <div key={s.id} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid #1e2a22"}}>
             <div style={{flex:1,fontWeight:600,fontSize:14}}>
-              {displayName(s)}
+              {nameOf(s)}
               {s.name && s.tagNumber && <div style={{fontSize:12,fontWeight:400,color:"#6b7c6e"}}>Oznaka #{s.tagNumber}</div>}
             </div>
-            <input style={{...G.input,width:90,textAlign:"center",padding:"8px 10px"}} inputMode="decimal" placeholder="kg" aria-label={`Težina: ${displayName(s)}`}
+            <input style={{...G.input,width:90,textAlign:"center",padding:"8px 10px"}} inputMode="decimal" placeholder="kg" aria-label={`Težina: ${nameOf(s)}`}
               value={weights[s.id] || ""} onChange={e => setWeights({ ...weights, [s.id]: e.target.value })}/>
           </div>
         ))}

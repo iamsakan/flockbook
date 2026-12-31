@@ -12,7 +12,7 @@ function Row({ label, children }) {
 }
 
 export default function SettingsPanel({ onOpen, onClose }) {
-  const { sheep, photoCount, lastBackup } = useApp();
+  const { sheep, photoCount, lastBackup, nameOf } = useApp();
   const [storage, setStorage] = useState(null);
   useEffect(() => {
     store.getStorageInfo().then(setStorage).catch(e => { console.error("Zauzeće nije pročitano:", e); setStorage({}); });
@@ -35,7 +35,7 @@ export default function SettingsPanel({ onOpen, onClose }) {
         <div style={S.secTit}>Rezervna kopija</div>
         <Row label="Zadnja kopija">{lastBackup ? formatDate(toDateText(new Date(lastBackup))) : "Još nije napravljena"}</Row>
         <button style={G.saveBtn} onClick={() => onOpen("backup")}>Napravi rezervnu kopiju</button>
-        <button style={{...G.blueBtn,width:"100%",marginTop:10}} onClick={() => downloadFile(sheepTable(sheep))}>Izvezi tabelu za Excel (CSV)</button>
+        <button style={{...G.blueBtn,width:"100%",marginTop:10}} onClick={() => downloadFile(sheepTable(sheep, nameOf))}>Izvezi tabelu za Excel (CSV)</button>
       </div>
     </Sheet>
   );

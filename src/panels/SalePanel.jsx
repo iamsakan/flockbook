@@ -4,12 +4,11 @@ import * as store from "../data/store";
 import Sheet from "../components/Sheet";
 import { FormError, SaveButton, TextField } from "../components/fields";
 import { today } from "../utils/dates";
-import { displayName } from "../utils/names";
 import { parsePositive } from "../utils/numbers";
 import { G } from "../utils/styles";
 
 export default function SalePanel({ sheep, onClose }) {
-  const { save } = useApp();
+  const { save, ask, nameOf } = useApp();
   const [start] = useState(() => {
     const info = sheep.saleInfo || {};
     return { buyer: info.buyer || "", date: info.date || today(), price: String(info.price || "").replace(".", ",") };
@@ -27,8 +26,15 @@ export default function SalePanel({ sheep, onClose }) {
   // Preskakanje mijenja samo status. Raniji podaci o prodaji, ako postoje, ostaju.
   const skip = async () => { if (await save(() => store.updateSheep(sheep.id, { status: "Prodana" }))) onClose(); };
 
+  async function remove() {
+    if (!(await ask({ title: "Obrisati podatke o prodaji?", text: "Status ovce ostaje „Prodana“.", yes: "Obriši", danger: true }))) return;
+    const old = sheep.saleInfo;
+    if (await save(() => store.updateSheep(sheep.id, { saleInfo: null }),
+      { text: "Podaci o prodaji su obrisani", undo: () => store.updateSheep(sheep.id, { saleInfo: old }) })) onClose();
+  }
+
   return (
-    <Sheet title="💰 Bilješka o prodaji" subtitle={displayName(sheep)} onClose={onClose} dirty={JSON.stringify(form) !== JSON.stringify(start)}>
+    <Sheet title="💰 Bilješka o prodaji" subtitle={nameOf(sheep)} onClose={onClose} dirty={JSON.stringify(form) !== JSON.stringify(start)}>
       <div style={{padding:"14px 20px 0"}}>
         <div style={{background:"#1e293b",border:"1px solid #1e3a5f",borderRadius:10,padding:"10px 14px",marginBottom:14,fontSize:13,color:"#7dd3fc"}}>
           ℹ️ Ovi podaci nisu obavezni, možete ih preskočiti
@@ -41,6 +47,7 @@ export default function SalePanel({ sheep, onClose }) {
         <FormError text={error}/>
         <SaveButton onSave={submit}>{sheep.status === "Prodana" ? "Sačuvaj" : "✓ Sačuvaj i označi kao prodanu"}</SaveButton>
         {sheep.status !== "Prodana" && <button style={G.cancelBtn} onClick={skip}>Preskoči, samo označi kao prodanu</button>}
+        {sheep.status === "Prodana" && sheep.saleInfo && <button style={{...G.cancelBtn,color:"#f87171"}} onClick={remove}>🗑️ Obriši podatke o prodaji</button>}
       </div>
     </Sheet>
   );

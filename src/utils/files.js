@@ -1,6 +1,5 @@
-import { displayName } from "./names";
 import { getAge, today } from "./dates";
-import { lastWeights } from "./names";
+import { SEX_TEXT, lastWeights } from "./names";
 
 export function downloadFile(file) {
   const url = URL.createObjectURL(file);
@@ -13,14 +12,12 @@ export function downloadFile(file) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);  // telefon nekad kasni s preuzimanjem
 }
 
-const SEX_TEXT = { M: "Muško", F: "Žensko", N: "Nepoznato" };
-
 // Tabela za Excel. Tačka-zarez je razdjelnik koji Excel očekuje kod naših postavki,
 // a \uFEFF na početku mu kaže da su slova č, ć, ž, š, đ u UTF-8.
-export function sheepTable(sheep) {
+export function sheepTable(sheep, nameOf) {
   const rows = [["Oznaka","Ime","Pasmina","Spol","Status","Datum rođenja","Starost","Posljednja težina (kg)","Datum težine",
     "Medicinski zapisi","Aktivni podsjetnici","Jagnjenja","Majka","Otac"]];
-  const nameById = id => { const s = sheep.find(x => x.id === id); return s ? displayName(s) : ""; };
+  const nameById = id => { const s = sheep.find(x => x.id === id); return s ? nameOf(s) : ""; };
   for (const s of sheep) {
     const [last] = lastWeights(s);
     rows.push([s.tagNumber, s.name, s.breed, SEX_TEXT[s.sex], s.status, s.birthDate, getAge(s.birthDate),

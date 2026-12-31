@@ -19,7 +19,7 @@ import { G, S } from "./utils/styles";
 export default function App() {
   const { loaded, startError, sheepById } = useApp();
   const [path, setPath] = useState([]);          // otvoreni profili: [{id, tab}], zadnji je na ekranu
-  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState(null);        // null, "new" ili "edit" (profil koji je na ekranu)
   const [panel, setPanel] = useState(null);      // naziv otvorenog prozora na listi
   const [filter, setFilter] = useState({ search: "", status: "Aktivna" });
   const listScroll = useRef(0);
@@ -29,7 +29,7 @@ export default function App() {
   const current = openPath[openPath.length - 1];
 
   // Profil počinje od vrha, a lista tamo gdje je korisnik stao.
-  const place = adding ? "form" : current ? current.id + openPath.length : "list";
+  const place = form ? "form" : current ? current.id + openPath.length : "list";
   useLayoutEffect(() => { window.scrollTo(0, place === "list" ? listScroll.current : 0); }, [place]);
 
   function openSheep(id, tab) {
@@ -37,22 +37,23 @@ export default function App() {
     setPanel(null);
     setPath([...openPath, { id, tab }]);
   }
-  function openForm() {
+  function openNewForm() {
     listScroll.current = window.scrollY;
-    setAdding(true);
+    setForm("new");
   }
 
   if (startError) return <StartErrorScreen/>;
   if (!loaded) return <div style={S.app}><p role="status" style={{...G.empty,padding:80}}>Učitavam...</p></div>;
-  if (adding) return <SheepFormScreen onClose={() => setAdding(false)}/>;
 
   const closePanel = () => setPanel(null);
   return (
     <>
       {openPath.map((p, i) => <BackStep key={i} onBack={() => setPath(openPath.slice(0, -1))}/>)}
-      {current
-        ? <DetailScreen key={place} sheep={sheepById.get(current.id)} startTab={current.tab} onOpen={openSheep} onBackToList={() => setPath([])}/>
-        : <ListScreen filter={filter} setFilter={setFilter} onOpenSheep={openSheep} onOpenPanel={setPanel} onAdd={openForm}/>}
+      {form
+        ? <SheepFormScreen sheep={form === "edit" ? sheepById.get(current?.id) : undefined} onClose={() => setForm(null)}/>
+        : current
+        ? <DetailScreen key={place} sheep={sheepById.get(current.id)} tab={current.tab || "pregled"} onTab={tab => setPath([...openPath.slice(0, -1), { ...current, tab }])} onOpen={openSheep} onEdit={() => setForm("edit")} onBackToList={() => setPath([])}/>
+        : <ListScreen filter={filter} setFilter={setFilter} onOpenSheep={openSheep} onOpenPanel={setPanel} onAdd={openNewForm}/>}
       {panel === "menu"      && <MoreMenuPanel onOpen={setPanel} onClose={closePanel}/>}
       {panel === "stats"     && <StatsPanel onClose={closePanel}/>}
       {panel === "weigh"     && <BatchWeighPanel onClose={closePanel}/>}

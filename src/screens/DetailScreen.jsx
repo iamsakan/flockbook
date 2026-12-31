@@ -8,8 +8,9 @@ import { STATUS_OPTIONS, STATUS_STYLE } from "../utils/constants";
 import { daysFromNow, getAge } from "../utils/dates";
 import { errorText } from "../utils/errors";
 import { processImage } from "../utils/images";
-import { displayName, lastWeights } from "../utils/names";
+import { SEX_BADGE, lastWeights } from "../utils/names";
 import { S, TITLE_FONT } from "../utils/styles";
+import { hasUnsaved } from "../utils/unsaved";
 import OverviewTab from "./tabs/OverviewTab";
 import WeightTab from "./tabs/WeightTab";
 import MedicalTab from "./tabs/MedicalTab";
@@ -18,9 +19,8 @@ import LambingTab from "./tabs/LambingTab";
 import OffspringTab from "./tabs/OffspringTab";
 import HistoryTab from "./tabs/HistoryTab";
 
-export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) {
-  const { sheep: flock, save, showToast } = useApp();
-  const [tab, setTab] = useState(startTab || "pregled");
+export default function DetailScreen({ sheep, tab, onTab, onOpen, onEdit, onBackToList }) {
+  const { sheep: flock, save, showToast, nameOf, confirmDiscard } = useApp();
   const [picking, setPicking] = useState(null);     // "mother" ili "father"
   const [selling, setSelling] = useState(false);
   const photoInput = useRef(null);
@@ -41,6 +41,9 @@ export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) 
     ["potomci", `👶 Potomci${count(offspring.length)}`],
     ["historija", "📅 Historija"],
   ];
+
+  // Prije odlaska s kartice ili profila pitaj ako ima nesačuvanog unosa.
+  const leave = action => async () => { if (!hasUnsaved() || await confirmDiscard()) action(); };
 
   function changeStatus(status) {
     if (status === "Prodana") setSelling(true);
@@ -72,11 +75,12 @@ export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) 
       <input ref={photoInput} type="file" accept="image/*" style={{display:"none"}} onChange={addPhoto}/>
 
       <div style={{...S.hdr,paddingBottom:16}}>
-        <button style={S.backBtn} onClick={onBackToList}>← Stado</button>
+        <button style={S.backBtn} onClick={leave(onBackToList)}>← Stado</button>
         <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
           {sheep.tagNumber && <span style={S.tag}>#{sheep.tagNumber}</span>}
-          <span style={S.sexBadge(sheep.sex)}>{sheep.sex === "M" ? "♂ Ovan" : "♀ Ovca"}</span>
+          <span style={S.sexBadge(sheep.sex)}>{SEX_BADGE[sheep.sex]}</span>
           <span style={{background:ss.bg,color:ss.color,border:`1px solid ${ss.border}`,borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>{sheep.status}</span>
+          <button style={S.editBtn("#4ade80")} onClick={leave(onEdit)}>✏️ Uredi</button>
         </div>
       </div>
 
@@ -86,11 +90,11 @@ export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) 
           <span aria-hidden="true" style={{position:"absolute",bottom:4,right:4,background:"#4ade80",borderRadius:4,width:18,height:18,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10}}>📷</span>
         </button>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:22,fontWeight:700,fontFamily:TITLE_FONT,overflowWrap:"anywhere"}}>{displayName(sheep)}</div>
-          <div style={{color:"#6b7c6e",fontSize:13,marginTop:2}}>{sheep.breed} · {getAge(sheep.birthDate)}</div>
+          <div style={{fontSize:22,fontWeight:700,fontFamily:TITLE_FONT,overflowWrap:"anywhere"}}>{nameOf(sheep)}</div>
+          <div style={{color:"#6b7c6e",fontSize:13,marginTop:2}}>{[sheep.breed, sheep.birthDate && getAge(sheep.birthDate)].filter(Boolean).join(" · ")}</div>
           {overdue > 0 && <div style={{marginTop:4,background:"#2d1212",border:"1px solid #5c1a1a",borderRadius:6,padding:"3px 8px",fontSize:11,color:"#f87171",display:"inline-block"}}>⚠️ {overdue} kasni</div>}
         </div>
-        {last && <div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:26,fontWeight:700,color:"#4ade80"}}>{last.weight}<span style={{fontSize:14}}>kg</span></div><div style={{fontSize:11,color:"#6b7c6e"}}>Posljednja</div></div>}
+        {last && <div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:26,fontWeight:700,color:"#4ade80"}}>{String(last.weight).replace(".", ",")}<span style={{fontSize:14}}>kg</span></div><div style={{fontSize:11,color:"#6b7c6e"}}>Posljednja</div></div>}
       </div>
 
       <div style={{padding:"10px 20px 0",display:"flex",gap:6,overflowX:"auto"}}>
@@ -98,7 +102,7 @@ export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) 
       </div>
 
       <div style={S.tabBar} role="tablist">
-        {TABS.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} style={S.tab(tab === key)} onClick={() => setTab(key)}>{label}</button>)}
+        {TABS.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} style={S.tab(tab === key)} onClick={leave(() => onTab(key))}>{label}</button>)}
       </div>
 
       <div style={{paddingBottom:80}}>
@@ -106,12 +110,12 @@ export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) 
         {tab === "tezina"      && <WeightTab sheep={sheep}/>}
         {tab === "medicinski"  && <MedicalTab sheep={sheep}/>}
         {tab === "podsjetnici" && <RemindersTab sheep={sheep}/>}
-        {tab === "jagnjenje"   && <LambingTab sheep={sheep}/>}
+        {tab === "jagnjenje"   && <LambingTab sheep={sheep} onOpen={onOpen}/>}
         {tab === "potomci"     && <OffspringTab sheep={sheep} offspring={offspring} onOpen={onOpen}/>}
         {tab === "historija"   && <HistoryTab sheep={sheep}/>}
       </div>
 
-      {picking && <ParentPicker mode={picking} excludeId={sheep.id} currentId={picking === "mother" ? sheep.motherId : sheep.fatherId} onSelect={chooseParent} onClose={() => setPicking(null)}/>}
+      {picking && <ParentPicker mode={picking} childId={sheep.id} currentId={picking === "mother" ? sheep.motherId : sheep.fatherId} onSelect={chooseParent} onClose={() => setPicking(null)}/>}
       {selling && <SalePanel sheep={sheep} onClose={() => setSelling(false)}/>}
     </div>
   );

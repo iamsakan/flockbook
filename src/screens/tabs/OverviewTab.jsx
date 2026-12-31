@@ -1,0 +1,81 @@
+import { useApp } from "../../AppContext";
+import * as store from "../../data/store";
+import { SheepAvatar } from "../../components/Photo";
+import { formatDate, getAge } from "../../utils/dates";
+import { lastWeights, shortName } from "../../utils/names";
+import { G, S } from "../../utils/styles";
+
+function InfoRow({ label, value }) {
+  return <div style={S.infoRow}><span style={{color:"#7b9b82"}}>{label}</span><span style={{color:"#e8ede9",fontWeight:500,textAlign:"right"}}>{value}</span></div>;
+}
+
+function ParentRow({ label, parent, unknown, color, onOpen, onEdit }) {
+  return (
+    <div style={S.infoRow}>
+      <span style={{color:"#7b9b82"}}>{label}</span>
+      <div style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
+        {parent ? <>
+          <SheepAvatar sheep={parent} size={28} style={{borderRadius:6}}/>
+          <span role="link" style={{color,fontWeight:600,cursor:"pointer"}} onClick={() => onOpen(parent.id)}>{shortName(parent)} →</span>
+        </> : <span style={{color:"#6b7c6e"}}>{unknown}</span>}
+        <button onClick={onEdit} aria-label={`Uredi: ${label}`} style={S.editBtn(color)}>Uredi</button>
+      </div>
+    </div>
+  );
+}
+
+export default function OverviewTab({ sheep, offspring, onOpen, onPickParent, onEditSale, onDeleted }) {
+  const { sheepById, save, ask } = useApp();
+  const [last] = lastWeights(sheep);
+  const sale = sheep.saleInfo;
+
+  async function remove() {
+    const ok = await ask({ title: "Obrisati ovu ovcu?", yes: "Obriši", danger: true,
+      text: "Brišu se svi njeni podaci: slike, težine, medicinski zapisi, podsjetnici i jagnjenja." });
+    if (!ok) return;
+    if (await save(() => store.deleteSheep(sheep.id), { text: "Ovca je obrisana", undo: () => store.restoreSheep(sheep.id) })) onDeleted();
+  }
+
+  return (
+    <div style={S.sec}>
+      <div style={S.secTit}>Podaci</div>
+      <InfoRow label="Broj oznake" value={`#${sheep.tagNumber}`}/>
+      <InfoRow label="Ime" value={sheep.name || "—"}/>
+      <InfoRow label="Pasmina" value={sheep.breed || "—"}/>
+      <InfoRow label="Spol" value={sheep.sex === "M" ? "Ovan (♂)" : "Ovca (♀)"}/>
+      <InfoRow label="Status" value={sheep.status}/>
+      <InfoRow label="Datum rođenja" value={formatDate(sheep.birthDate)}/>
+      <InfoRow label="Starost" value={getAge(sheep.birthDate)}/>
+      <InfoRow label="Boja" value={sheep.color || "—"}/>
+      <InfoRow label="Posljednja težina" value={last ? `${last.weight} kg (${formatDate(last.date)})` : "Nema zapisa"}/>
+      <InfoRow label="Zapisi težine" value={sheep.weights.length}/>
+      <InfoRow label="Medicinski zapisi" value={sheep.medicals.length}/>
+      <InfoRow label="Aktivni podsjetnici" value={sheep.reminders.filter(r => !r.done).length}/>
+      <InfoRow label="Jagnjenja" value={sheep.lambings.length}/>
+      <InfoRow label="Potomci u stadu" value={offspring.length}/>
+
+      <div style={{...S.secTit,marginTop:16}}>Roditelji</div>
+      <ParentRow label="Majka" unknown="Nepoznata" color="#86efac" parent={sheepById.get(sheep.motherId)} onOpen={onOpen} onEdit={() => onPickParent("mother")}/>
+      <ParentRow label="Otac" unknown="Nepoznat" color="#7dd3fc" parent={sheepById.get(sheep.fatherId)} onOpen={onOpen} onEdit={() => onPickParent("father")}/>
+
+      {sheep.notes && <div style={{marginTop:16,background:"#192219",borderRadius:10,padding:12,fontSize:13,color:"#a3c9ab",lineHeight:1.5,whiteSpace:"pre-line",overflowWrap:"anywhere"}}>📝 {sheep.notes}</div>}
+
+      {sheep.status === "Prodana" && (
+        <div style={{marginTop:16}}>
+          <div style={S.secTit}>Informacije o prodaji</div>
+          {sale ? <>
+            <InfoRow label="Kupac" value={sale.buyer || "—"}/>
+            <InfoRow label="Datum prodaje" value={formatDate(sale.date)}/>
+            <InfoRow label="Cijena" value={sale.price ? `${String(sale.price).replace(".", ",")} KM` : "—"}/>
+            <button onClick={onEditSale} style={{...G.blueBtn,marginTop:10}}>✏️ Uredi podatke o prodaji</button>
+          </> : <button onClick={onEditSale} style={{...G.blueBtn,width:"100%"}}>+ Dodaj bilješku o prodaji</button>}
+        </div>
+      )}
+
+      <div style={{marginTop:28,borderTop:"1px solid #1e2a22",paddingTop:16,paddingBottom:8}}>
+        <button onClick={remove} style={{background:"#2d1212",color:"#f87171",border:"1px solid #5c1a1a",borderRadius:12,padding:"12px 0",fontSize:14,fontWeight:600,cursor:"pointer",width:"100%"}}>🗑️ Obriši ovcu</button>
+        <div style={{fontSize:11,color:"#6b7c6e",textAlign:"center",marginTop:6}}>Briše sve podatke ove ovce</div>
+      </div>
+    </div>
+  );
+}

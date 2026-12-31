@@ -1,0 +1,118 @@
+import { useMemo, useRef, useState } from "react";
+import { useApp } from "../AppContext";
+import * as store from "../data/store";
+import { ParentPicker } from "../components/ParentPicker";
+import { SheepAvatar } from "../components/Photo";
+import SalePanel from "../panels/SalePanel";
+import { STATUS_OPTIONS, STATUS_STYLE } from "../utils/constants";
+import { daysFromNow, getAge } from "../utils/dates";
+import { errorText } from "../utils/errors";
+import { processImage } from "../utils/images";
+import { displayName, lastWeights } from "../utils/names";
+import { S, TITLE_FONT } from "../utils/styles";
+import OverviewTab from "./tabs/OverviewTab";
+import WeightTab from "./tabs/WeightTab";
+import MedicalTab from "./tabs/MedicalTab";
+import RemindersTab from "./tabs/RemindersTab";
+import LambingTab from "./tabs/LambingTab";
+import OffspringTab from "./tabs/OffspringTab";
+import HistoryTab from "./tabs/HistoryTab";
+
+export default function DetailScreen({ sheep, startTab, onOpen, onBackToList }) {
+  const { sheep: flock, save, showToast } = useApp();
+  const [tab, setTab] = useState(startTab || "pregled");
+  const [picking, setPicking] = useState(null);     // "mother" ili "father"
+  const [selling, setSelling] = useState(false);
+  const photoInput = useRef(null);
+
+  const offspring = useMemo(() => flock.filter(s => s.motherId === sheep.id || s.fatherId === sheep.id), [flock, sheep.id]);
+  const pending = sheep.reminders.filter(r => !r.done);
+  const overdue = pending.filter(r => daysFromNow(r.dueDate) < 0).length;
+  const [last] = lastWeights(sheep);
+  const ss = STATUS_STYLE[sheep.status] || STATUS_STYLE.Aktivna;
+  const count = n => (n ? ` (${n})` : "");
+
+  const TABS = [
+    ["pregled", "📋 Pregled"],
+    ["tezina", "⚖️ Težina"],
+    ["medicinski", "💉 Medicinski"],
+    ["podsjetnici", `🔔 Alarmi${count(pending.length)}`],
+    ["jagnjenje", `🐣 Jagnjenje${count(sheep.lambings.length)}`],
+    ["potomci", `👶 Potomci${count(offspring.length)}`],
+    ["historija", "📅 Historija"],
+  ];
+
+  function changeStatus(status) {
+    if (status === "Prodana") setSelling(true);
+    else if (status !== sheep.status) save(() => store.updateSheep(sheep.id, { status }));
+  }
+
+  async function addPhoto(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const photo = await processImage(file);
+      await save(async () => {
+        const [id] = await store.addPhotos(sheep.id, [photo]);
+        await store.setMainPhoto(sheep.id, id);
+      });
+    } catch (error) {
+      showToast({ type: "error", text: errorText(error) });
+    }
+  }
+
+  async function chooseParent(id) {
+    const field = picking === "mother" ? "motherId" : "fatherId";
+    if (await save(() => store.updateSheep(sheep.id, { [field]: id }))) setPicking(null);
+  }
+
+  return (
+    <div style={S.app}>
+      <input ref={photoInput} type="file" accept="image/*" style={{display:"none"}} onChange={addPhoto}/>
+
+      <div style={{...S.hdr,paddingBottom:16}}>
+        <button style={S.backBtn} onClick={onBackToList}>← Stado</button>
+        <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
+          {sheep.tagNumber && <span style={S.tag}>#{sheep.tagNumber}</span>}
+          <span style={S.sexBadge(sheep.sex)}>{sheep.sex === "M" ? "♂ Ovan" : "♀ Ovca"}</span>
+          <span style={{background:ss.bg,color:ss.color,border:`1px solid ${ss.border}`,borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>{sheep.status}</span>
+        </div>
+      </div>
+
+      <div style={{padding:"0 20px",display:"flex",alignItems:"center",gap:16}}>
+        <button aria-label="Dodaj sliku" onClick={() => photoInput.current.click()} style={{position:"relative",background:"none",border:"none",padding:0,cursor:"pointer",flexShrink:0}}>
+          <SheepAvatar sheep={sheep} size={68} style={{background:"#1c2620",border:"2px solid #2a3830"}}/>
+          <span aria-hidden="true" style={{position:"absolute",bottom:4,right:4,background:"#4ade80",borderRadius:4,width:18,height:18,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10}}>📷</span>
+        </button>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:22,fontWeight:700,fontFamily:TITLE_FONT,overflowWrap:"anywhere"}}>{displayName(sheep)}</div>
+          <div style={{color:"#6b7c6e",fontSize:13,marginTop:2}}>{sheep.breed} · {getAge(sheep.birthDate)}</div>
+          {overdue > 0 && <div style={{marginTop:4,background:"#2d1212",border:"1px solid #5c1a1a",borderRadius:6,padding:"3px 8px",fontSize:11,color:"#f87171",display:"inline-block"}}>⚠️ {overdue} kasni</div>}
+        </div>
+        {last && <div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:26,fontWeight:700,color:"#4ade80"}}>{last.weight}<span style={{fontSize:14}}>kg</span></div><div style={{fontSize:11,color:"#6b7c6e"}}>Posljednja</div></div>}
+      </div>
+
+      <div style={{padding:"10px 20px 0",display:"flex",gap:6,overflowX:"auto"}}>
+        {STATUS_OPTIONS.map(st => <button key={st} aria-pressed={sheep.status === st} onClick={() => changeStatus(st)} style={S.chip(sheep.status === st, STATUS_STYLE[st])}>{st}</button>)}
+      </div>
+
+      <div style={S.tabBar} role="tablist">
+        {TABS.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} style={S.tab(tab === key)} onClick={() => setTab(key)}>{label}</button>)}
+      </div>
+
+      <div style={{paddingBottom:80}}>
+        {tab === "pregled"     && <OverviewTab sheep={sheep} offspring={offspring} onOpen={onOpen} onPickParent={setPicking} onEditSale={() => setSelling(true)} onDeleted={onBackToList}/>}
+        {tab === "tezina"      && <WeightTab sheep={sheep}/>}
+        {tab === "medicinski"  && <MedicalTab sheep={sheep}/>}
+        {tab === "podsjetnici" && <RemindersTab sheep={sheep}/>}
+        {tab === "jagnjenje"   && <LambingTab sheep={sheep}/>}
+        {tab === "potomci"     && <OffspringTab sheep={sheep} offspring={offspring} onOpen={onOpen}/>}
+        {tab === "historija"   && <HistoryTab sheep={sheep}/>}
+      </div>
+
+      {picking && <ParentPicker mode={picking} excludeId={sheep.id} currentId={picking === "mother" ? sheep.motherId : sheep.fatherId} onSelect={chooseParent} onClose={() => setPicking(null)}/>}
+      {selling && <SalePanel sheep={sheep} onClose={() => setSelling(false)}/>}
+    </div>
+  );
+}

@@ -5,6 +5,9 @@ const dirtyForms = new Set();
 
 export const hasUnsaved = () => dirtyForms.size > 0;
 
+// Korisnik je pristao da se unos odbaci, pa ga ne treba pitati još jednom.
+export const forgetUnsaved = () => dirtyForms.clear();
+
 export function useUnsaved(dirty) {
   const form = useRef({}).current;
   useEffect(() => {

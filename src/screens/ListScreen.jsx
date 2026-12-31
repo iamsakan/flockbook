@@ -5,6 +5,7 @@ import PhotoViewer from "../components/PhotoViewer";
 import { BACKUP_REMINDER_DAYS, STATUS_OPTIONS, STATUS_STYLE } from "../utils/constants";
 import { daysFromNow, formatDate, getAge, toDateText } from "../utils/dates";
 import { SEX_SYMBOL, lastWeights } from "../utils/names";
+import { isInstalled } from "../utils/pwa";
 import { G, S } from "../utils/styles";
 
 const needsAttention = r => !r.done && daysFromNow(r.dueDate) <= 7;
@@ -137,6 +138,7 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
             <div style={{color:"#7b9b82",fontSize:14,lineHeight:1.5,marginTop:6}}>Dodajte prvu ovcu ili uvezite rezervnu kopiju.</div>
             <button style={{...G.saveBtn,marginTop:18}} onClick={onAdd}>+ Dodaj prvu ovcu</button>
             <button style={{...G.blueBtn,width:"100%",marginTop:10}} onClick={() => onOpenPanel("import")}>Uvezi rezervnu kopiju</button>
+            {!isInstalled() && <button style={{...G.cancelBtn,marginTop:10}} onClick={() => onOpenPanel("install")}>📲 Prvo dodajte aplikaciju na početni ekran</button>}
           </div>
         )}
         {sheep.length > 0 && filtered.length === 0 && <p style={{...G.empty,padding:40,fontSize:14}}>Nema pronađenih ovaca.</p>}

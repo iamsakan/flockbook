@@ -12,7 +12,9 @@ import BatchMedicalPanel from "./panels/BatchMedicalPanel";
 import AllRemindersPanel from "./panels/AllRemindersPanel";
 import BackupPanel from "./panels/BackupPanel";
 import ImportPanel from "./panels/ImportPanel";
+import InstallPanel from "./panels/InstallPanel";
 import SettingsPanel from "./panels/SettingsPanel";
+import UpdateBanner from "./components/UpdateBanner";
 import { BackStep } from "./utils/backButton";
 import { G, S } from "./utils/styles";
 
@@ -48,6 +50,7 @@ export default function App() {
   const closePanel = () => setPanel(null);
   return (
     <>
+      <UpdateBanner/>
       {openPath.map((p, i) => <BackStep key={i} onBack={() => setPath(openPath.slice(0, -1))}/>)}
       {form
         ? <SheepFormScreen sheep={form === "edit" ? sheepById.get(current?.id) : undefined} onClose={() => setForm(null)}/>
@@ -62,6 +65,7 @@ export default function App() {
       {panel === "backup"    && <BackupPanel onClose={closePanel}/>}
       {panel === "import"    && <ImportPanel onClose={closePanel}/>}
       {panel === "settings"  && <SettingsPanel onOpen={setPanel} onClose={closePanel}/>}
+      {panel === "install"   && <InstallPanel onClose={closePanel}/>}
     </>
   );
 }

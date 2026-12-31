@@ -1,6 +1,5 @@
 // Neuspješan upis: korisnik mora vidjeti poruku i ne smije izgubiti unos.
-import { expect, test } from '@playwright/test'
-import { card, readTable, saved } from './helpers'
+import { expect, test, card, readTable, saved } from './helpers'
 
 // Od ovog trenutka svaki upis u bazu ne uspijeva, kao kad je memorija telefona puna.
 const breakWrites = page => page.evaluate(() => {

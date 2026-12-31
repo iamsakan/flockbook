@@ -1,5 +1,25 @@
 // Pomoćne funkcije za testove.
-import { expect } from '@playwright/test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, test as base } from '@playwright/test'
+
+export { expect }
+
+// WebKit (Safari) u privatnom režimu ne dozvoljava čuvanje slika u bazi, a Playwright
+// inače radi u takvom režimu. Zato iPhone testovi dobiju pravi, privremeni profil na disku.
+export const test = base.extend({
+  context: async ({ context, browserName, playwright, contextOptions, baseURL }, use, testInfo) => {
+    if (browserName !== 'webkit') return use(context)
+    const folder = await mkdtemp(join(tmpdir(), 'moje-ovce-test-'))
+    const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale, timezoneId } = testInfo.project.use
+    const own = await playwright.webkit.launchPersistentContext(folder, {
+      ...contextOptions, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale, timezoneId, baseURL, acceptDownloads: true })
+    await use(own)
+    await own.close()
+    await rm(folder, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+  },
+})
 
 // Napravi JPEG kakav daje kamera: 12 megapiksela, sa šumom da fajl bude velik (3+ MB).
 export async function makePhoto(page, { color = '#336633', width = 4000, height = 3000, big = true } = {}) {

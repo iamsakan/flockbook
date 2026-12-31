@@ -1,7 +1,6 @@
 // Slike: velika količina, EXIF, galerija, pregled i poređenje.
 import { statSync, writeFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
-import { addSheep, card, makePhoto, photoFile, photoSizes, readTable, saved, withExif } from './helpers'
+import { expect, test, addSheep, card, makePhoto, photoFile, photoSizes, readTable, saved, withExif } from './helpers'
 
 test('1. trideset ovaca s po tri velike slike ostaje poslije osvježavanja', async ({ page }, testInfo) => {
   test.setTimeout(240_000)

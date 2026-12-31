@@ -1,7 +1,6 @@
 // Prebacivanje starih podataka i rezervna kopija.
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
-import { card, makePhoto, photoFile, photoSizes, readTable, saved } from './helpers'
+import { expect, test, card, makePhoto, photoFile, photoSizes, readTable, saved } from './helpers'
 import { DEMO } from './staro'
 
 const oldSheep = (id, extra) => ({ id, name: '', tagNumber: '', breed: 'Merino', birthDate: '2024-02-10', sex: 'F', color: '', notes: '',

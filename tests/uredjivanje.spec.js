@@ -1,6 +1,5 @@
 // Uređivanje i brisanje podataka.
-import { expect, test } from '@playwright/test'
-import { addSheep, card, readTable, saved } from './helpers'
+import { expect, test, addSheep, card, readTable, saved } from './helpers'
 
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE') }
 

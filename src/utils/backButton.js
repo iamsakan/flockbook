@@ -53,3 +53,12 @@ export function BackStep({ onBack }) {
   useBackButton(onBack);
   return null;
 }
+
+// Čeka da se završi vraćanje historije. Osvježavanje stranice pokrenuto usred
+// vraćanja browser bi odbacio, pa se ovo poziva prije njega.
+export async function historySettled() {
+  for (let i = 0; i < 20; i++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    if (!goingBack && historyDepth() === handlers.length) return;
+  }
+}

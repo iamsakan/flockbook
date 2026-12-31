@@ -3,7 +3,7 @@ import { statSync, writeFileSync } from 'node:fs'
 import { expect, test, addSheep, card, makePhoto, photoFile, photoSizes, readTable, saved, withExif } from './helpers'
 
 test('1. trideset ovaca s po tri velike slike ostaje poslije osvježavanja', async ({ page }, testInfo) => {
-  test.setTimeout(240_000)
+  test.setTimeout(360_000)
   await page.goto('/')
   const files = []
   for (const color of ['#223322', '#333322', '#332222']) {

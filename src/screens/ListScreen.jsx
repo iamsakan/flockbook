@@ -7,6 +7,7 @@ import { daysFromNow, formatDate, getAge, toDateText } from "../utils/dates";
 import { SEX_SYMBOL, lastWeights } from "../utils/names";
 import { isInstalled } from "../utils/pwa";
 import { G, S } from "../utils/styles";
+import { plural, sheepText } from "../utils/text";
 
 const needsAttention = r => !r.done && daysFromNow(r.dueDate) <= 7;
 
@@ -95,12 +96,12 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
     {label:"Aktivne",value:sheep.filter(s => s.status === "Aktivna").length, icon:"✅"},
   ];
   const unknown = sheep.filter(s => s.sex === "N").length;
-  if (unknown > 0) boxes.splice(3, 0, {label:"Spol nepoz.", value:unknown, icon:"?"});
+  if (unknown > 0) boxes.splice(3, 0, {label:"Spol?", value:unknown, icon:"?"});
 
   return (
     <div style={S.app}>
       <div style={S.hdr}>
-        <div><div style={S.title}>🐑 FlockBook</div><div style={S.sub}>{sheep.length} ovaca u stadu</div></div>
+        <div><div style={S.title}>🐑 Moje ovce</div><div style={S.sub}>{sheepText(sheep.length)} u stadu</div></div>
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           <button onClick={() => onOpenPanel("reminders")} aria-label="Svi podsjetnici" style={S.iconBtn(alertCount > 0)}>
             🔔{alertCount > 0 && <span style={{position:"absolute",top:-4,right:-4,background:"#f87171",color:"#fff",borderRadius:10,fontSize:10,fontWeight:700,padding:"1px 5px"}}>{alertCount}</span>}
@@ -110,9 +111,9 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
         </div>
       </div>
 
-      <div style={{display:"flex",gap:8,padding:"14px 20px 0"}}>
+      <div style={{display:"flex",gap:6,padding:"14px 20px 0"}}>
         {boxes.map(b => (
-          <div key={b.label} style={{flex:1,background:"#1c2620",border:"1px solid #2a3830",borderRadius:12,padding:"8px 10px"}}>
+          <div key={b.label} style={{flex:1,minWidth:0,background:"#1c2620",border:"1px solid #2a3830",borderRadius:12,padding:"8px 7px 8px 9px"}}>
             <div aria-hidden="true" style={{fontSize:16,marginBottom:2}}>{b.icon}</div>
             <div style={{fontSize:18,fontWeight:700,color:"#4ade80"}}>{b.value}</div>
             <div style={{fontSize:10,color:"#6b7c6e"}}>{b.label}</div>
@@ -120,7 +121,7 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
         ))}
       </div>
 
-      {alertCount > 0 && <Banner icon="⚠️" title={`${alertCount} podsjetnika zahtijeva pažnju`} text="Dodirnite za prikaz svih" onClick={() => onOpenPanel("reminders")}/>}
+      {alertCount > 0 && <Banner icon="⚠️" title={`${plural(alertCount, "podsjetnik zahtijeva", "podsjetnika zahtijevaju", "podsjetnika zahtijeva")} pažnju`} text="Dodirnite za prikaz svih" onClick={() => onOpenPanel("reminders")}/>}
       <BackupBanner onOpen={onOpenPanel}/>
 
       <div style={{padding:"10px 20px 0"}}>

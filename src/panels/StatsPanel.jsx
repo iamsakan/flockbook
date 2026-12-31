@@ -48,7 +48,7 @@ export default function StatsPanel({ onClose }) {
           ))}
         </div>
         <StatRow label="Prosječna težina stada" value={average} sub={`Izvagano: ${weighed.length} od ${active.length} aktivnih`}/>
-        <StatRow label="Janjad ove godine" value={lambsThisYear} sub={`${year}. godina`}/>
+        <StatRow label="Jagnjad ove godine" value={lambsThisYear} sub={`${year}. godina`}/>
         <StatRow label="Ovce bez mjerenja težine" value={noWeight} sub={noWeight > 0 ? "Treba izvagati" : "Sve aktivne ovce imaju mjerenja ✓"} color={noWeight > 0 ? "#fbbf24" : undefined}/>
         <StatRow label="Podsjetnici koji kasne" value={late} sub={`Uskoro (unutar 7 dana): ${soon}`} color={late > 0 ? "#f87171" : undefined}/>
 

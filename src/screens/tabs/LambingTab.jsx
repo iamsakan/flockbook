@@ -9,6 +9,7 @@ import { GESTATION_DAYS } from "../../utils/constants";
 import { formatDate, newestFirst } from "../../utils/dates";
 import { birthAfterMating, expectedBirth, lambsOf } from "../../utils/family";
 import { G, S } from "../../utils/styles";
+import { dayText, lambText } from "../../utils/text";
 import { useUnsaved } from "../../utils/unsaved";
 
 function MatingBox({ sheep }) {
@@ -27,7 +28,7 @@ function MatingBox({ sheep }) {
           <div style={{fontSize:12,color:"#c4b5fd",marginBottom:4}}>Očekivani datum poroda (+ {GESTATION_DAYS} dana)</div>
           <div style={{fontSize:18,fontWeight:700,color:"#e8ede9"}}>{formatDate(birth.date)}</div>
           <div style={{fontSize:13,marginTop:4,fontWeight:600,color:birth.days<0?"#f87171":birth.days===0?"#4ade80":"#c4b5fd"}}>
-            {birth.days < 0 ? `⚠️ Kasni ${-birth.days} dana` : birth.days === 0 ? "🐣 Danas!" : `Za ${birth.days} dana`}
+            {birth.days < 0 ? `⚠️ Kasni ${dayText(-birth.days)}` : birth.days === 0 ? "🐣 Danas!" : `Za ${dayText(birth.days)}`}
           </div>
         </div>
       )}
@@ -61,7 +62,7 @@ function LambingCard({ lambing: l, title, lambs = [], onOpen, children }) {
   );
 }
 
-const lambsText = l => `${l.lambCount} ${l.lambCount === 1 ? "janje" : "janjadi"} · ${LAMB_SEX[l.lambSex] || "Nepoznato"}`;
+const lambsText = l => `${lambText(l.lambCount)} · ${LAMB_SEX[l.lambSex] || "Nepoznato"}`;
 
 // Kod ovna: jagnjenja svih ovaca u kojima je on upisan kao otac.
 function RamLambings({ ram, onOpen }) {

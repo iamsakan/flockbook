@@ -6,6 +6,7 @@ import { errorText } from "../utils/errors";
 import { downloadFile } from "../utils/files";
 import { formatSize } from "../utils/numbers";
 import { G } from "../utils/styles";
+import { photoText, sheepText } from "../utils/text";
 
 // Kopija se prvo napravi, pa tek onda nudi dugme "Podijeli". Browser dozvoljava
 // dijeljenje samo odmah poslije dodira, a pravljenje velike kopije može potrajati.
@@ -60,7 +61,7 @@ export default function BackupPanel({ onClose }) {
         {backup && <>
           <div style={{background:"#192219",border:"1px solid #243329",borderRadius:12,padding:14,overflowWrap:"anywhere"}}>
             <div style={{fontWeight:600}}>{backup.file.name}</div>
-            <div style={{fontSize:13,color:"#7b9b82",marginTop:4}}>Ovaca: {backup.sheep} · Slika: {backup.photos} · {formatSize(backup.file.size)}</div>
+            <div style={{fontSize:13,color:"#7b9b82",marginTop:4}}>{sheepText(backup.sheep)} · {photoText(backup.photos)} · {formatSize(backup.file.size)}</div>
           </div>
           {backup.missing > 0 && <p role="alert" style={{color:"#fbbf24",marginTop:10}}>⚠️ Broj slika kojih nema u memoriji i nisu u kopiji: {backup.missing}.</p>}
           <p style={{fontSize:13,color:"#7b9b82",marginTop:12}}>Čuvajte kopiju izvan ovog telefona: pošaljite je sebi e-poštom ili porukom, ili je spremite na računar.</p>

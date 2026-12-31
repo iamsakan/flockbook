@@ -19,8 +19,8 @@ export default defineConfig({
       },
       manifest: {
         id: './',
-        name: 'FlockBook',
-        short_name: 'FlockBook',
+        name: 'Moje ovce',
+        short_name: 'Moje ovce',
         description: 'Evidencija ovaca',
         lang: 'bs',
         start_url: './',

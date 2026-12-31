@@ -2,7 +2,7 @@ import { useApp } from "../../AppContext";
 import { SheepAvatar } from "../../components/Photo";
 import { STATUS_STYLE } from "../../utils/constants";
 import { formatShort, getAge } from "../../utils/dates";
-import { lastWeights } from "../../utils/names";
+import { SEX_SYMBOL, lastWeights } from "../../utils/names";
 import { S } from "../../utils/styles";
 
 export default function OffspringTab({ sheep, offspring, onOpen }) {
@@ -14,7 +14,7 @@ export default function OffspringTab({ sheep, offspring, onOpen }) {
         <div style={{textAlign:"center",padding:"30px 20px"}}>
           <div style={{fontSize:40,marginBottom:12}}>🐑</div>
           <div style={{color:"#6b7c6e",fontSize:14}}>Nema zabilježenih potomaka.</div>
-          <div style={{color:"#6b7c6e",fontSize:12,marginTop:6}}>Pri dodavanju novog janjeta odaberite ovu životinju kao majku ili oca.</div>
+          <div style={{color:"#6b7c6e",fontSize:12,marginTop:6}}>Pri dodavanju novog jagnjeta odaberite ovu životinju kao majku ili oca.</div>
         </div>
       )}
       {offspring.map(child => {
@@ -26,6 +26,7 @@ export default function OffspringTab({ sheep, offspring, onOpen }) {
             <SheepAvatar sheep={child} size={48}/>
             <div style={{flex:1,minWidth:0}}>
               <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
+                <span style={{...S.sexBadge(child.sex),fontSize:10}}>{SEX_SYMBOL[child.sex]}</span>
                 {child.tagNumber && <span style={{...S.tag,fontSize:10,padding:"1px 6px"}}>#{child.tagNumber}</span>}
                 <span style={{fontWeight:600,fontSize:14,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nameOf(child)}</span>
               </div>

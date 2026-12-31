@@ -1,6 +1,8 @@
 // Zajednički stilovi. Boje i mjere su iste kao u prvoj verziji aplikacije.
 export const TITLE_FONT = "'Playfair Display',Georgia,serif";
 
+const TEXT = {fontFamily:"'DM Sans','Helvetica Neue',sans-serif",color:"#e8ede9"};
+
 // Polja za unos imaju slova od 16 px: iPhone inače sam zumira stranicu kad se polje dodirne.
 const field = {background:"#111714",border:"1px solid #2a3830",borderRadius:10,color:"#e8ede9",fontSize:16,padding:"10px 12px",width:"100%",outline:"none",boxSizing:"border-box",fontFamily:"inherit"};
 
@@ -11,7 +13,7 @@ export const G = {
   cancelBtn: {background:"transparent",color:"#7b9b82",border:"none",fontSize:13,cursor:"pointer",width:"100%",padding:"10px",marginTop:2},
   blueBtn:   {background:"#1e293b",color:"#7dd3fc",border:"1px solid #1e3a5f",borderRadius:10,padding:"10px 14px",fontSize:13,fontWeight:600,cursor:"pointer"},
   sheet:     {background:"#111714",borderRadius:"20px 20px 0 0",maxHeight:"88vh",overflowY:"auto",overscrollBehavior:"contain",paddingBottom:"calc(40px + env(safe-area-inset-bottom))",width:"100%",maxWidth:430,margin:"0 auto"},
-  overlay:   {position:"fixed",inset:0,background:"rgba(0,0,0,0.7)",zIndex:200,display:"flex",flexDirection:"column",justifyContent:"flex-end"},
+  overlay:   {...TEXT,position:"fixed",inset:0,background:"rgba(0,0,0,0.7)",zIndex:200,display:"flex",flexDirection:"column",justifyContent:"flex-end"},
   handle:    {width:36,height:4,background:"#2a3830",borderRadius:2,margin:"12px auto 0"},
   sheetHdr:  {padding:"16px 20px 12px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:"1px solid #1e2a22"},
   closeBtn:  {background:"#1c2620",border:"1px solid #2a3830",borderRadius:8,color:"#e8ede9",padding:"8px 14px",cursor:"pointer",fontSize:13},
@@ -20,7 +22,7 @@ export const G = {
 };
 
 export const S = {
-  app:      {background:"#111714",minHeight:"100vh",fontFamily:"'DM Sans','Helvetica Neue',sans-serif",color:"#e8ede9",maxWidth:430,margin:"0 auto"},
+  app:      {background:"#111714",minHeight:"100vh",...TEXT,maxWidth:430,margin:"0 auto"},
   hdr:      {padding:"20px 20px 0",display:"flex",alignItems:"center",justifyContent:"space-between"},
   title:    {fontFamily:TITLE_FONT,fontSize:22,fontWeight:700,letterSpacing:"-0.5px"},
   sub:      {fontSize:12,color:"#6b7c6e",marginTop:2},

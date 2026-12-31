@@ -125,7 +125,7 @@ test('4. rezervna kopija: napravi, obriši sve, uvezi, sve je isto', async ({ pa
 
   await openPanel(page, /Uvezi rezervnu kopiju/)
   await page.getByTestId('uvoz-fajl').setInputFiles({ name: 'kopija.zip', mimeType: 'application/zip', buffer: zip })
-  await expect(page.getByRole('alertdialog')).toContainText('ovaca 2, slika 2')
+  await expect(page.getByRole('alertdialog')).toContainText('U fajlu: 2 ovce, 2 slike')
   await page.getByRole('button', { name: 'Zamijeni' }).click()
   await expect(page.getByRole('status')).toContainText('Uvezeno')
   await page.reload()

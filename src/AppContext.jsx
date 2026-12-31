@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import * as store from "./data/store";
 import { errorText } from "./utils/errors";
 import { displayName } from "./utils/names";
+import { photoText, sheepText } from "./utils/text";
 import Toast from "./components/Toast";
 import ConfirmDialog from "./components/ConfirmDialog";
 
@@ -67,7 +68,7 @@ export function AppProvider({ children }) {
       if (migration && (migration.sheep > 0 || migration.failedPhotos > 0)) {
         const lost = migration.failedPhotos ? ` Broj slika koje se nisu mogle prebaciti: ${migration.failedPhotos}.` : "";
         showToast({ type: migration.failedPhotos ? "error" : "ok", ms: 6000,
-          text: `Stari podaci su prebačeni. Ovaca: ${migration.sheep}, slika: ${migration.photos}.${lost}` });
+          text: `Stari podaci su prebačeni: ${sheepText(migration.sheep)}, ${photoText(migration.photos)}.${lost}` });
       }
     } catch (error) {
       console.error("Pokretanje nije uspjelo:", error);

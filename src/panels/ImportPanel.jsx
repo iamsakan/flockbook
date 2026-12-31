@@ -6,6 +6,7 @@ import { FormError } from "../components/fields";
 import { formatDate, toDateText } from "../utils/dates";
 import { errorText } from "../utils/errors";
 import { G } from "../utils/styles";
+import { photoText, sheepText } from "../utils/text";
 
 export default function ImportPanel({ onClose }) {
   const { sheep, photoCount, ask, showToast, refresh } = useApp();
@@ -26,14 +27,14 @@ export default function ImportPanel({ onClose }) {
         (backup.failedPhotos ? `\nNečitljive slike koje se preskaču: ${backup.failedPhotos}` : "");
       const ok = await ask({
         title: "Zamijeniti sve podatke?",
-        text: `${from}U fajlu: ovaca ${backup.sheep.length}, slika ${backup.photoCount}.${skipped}\n\n` +
-          `Trenutno u aplikaciji: ovaca ${sheep.length}, slika ${photoCount}. To će biti obrisano i zamijenjeno.`,
+        text: `${from}U fajlu: ${sheepText(backup.sheep.length)}, ${photoText(backup.photoCount)}.${skipped}\n\n` +
+          `Trenutno u aplikaciji: ${sheepText(sheep.length)}, ${photoText(photoCount)}. To će biti obrisano i zamijenjeno.`,
         yes: "Zamijeni", danger: true,
       });
       if (ok) {
         await store.restoreBackup(backup, (done, total) => setProgress(`Upisujem sliku ${done} od ${total}...`));
         await refresh();
-        showToast({ text: `Uvezeno. Ovaca: ${backup.sheep.length}, slika: ${backup.photoCount}.`, ms: 5000 });
+        showToast({ text: `Uvezeno: ${sheepText(backup.sheep.length)}, ${photoText(backup.photoCount)}.`, ms: 5000 });
         onClose();
       }
     } catch (e) {

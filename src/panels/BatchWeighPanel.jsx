@@ -6,6 +6,7 @@ import { FormError, SaveButton, TextField } from "../components/fields";
 import { today } from "../utils/dates";
 import { parsePositive } from "../utils/numbers";
 import { G } from "../utils/styles";
+import { plural } from "../utils/text";
 
 export default function BatchWeighPanel({ onClose }) {
   const { sheep, save, nameOf } = useApp();
@@ -40,7 +41,7 @@ export default function BatchWeighPanel({ onClose }) {
         ))}
         {active.length === 0 && <p style={G.empty}>Nema aktivnih ovaca.</p>}
         <FormError text={error}/>
-        <SaveButton style={{marginTop:16}} onSave={submit} disabled={filled.length === 0}>Sačuvaj {filled.length} {filled.length === 1 ? "težinu" : "težina"}</SaveButton>
+        <SaveButton style={{marginTop:16}} onSave={submit} disabled={filled.length === 0}>Sačuvaj {plural(filled.length, "težinu", "težine", "težina")}</SaveButton>
       </div>
     </Sheet>
   );

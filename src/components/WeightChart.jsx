@@ -1,4 +1,5 @@
 import { formatShort, oldestFirst } from "../utils/dates";
+import { kgText } from "../utils/numbers";
 
 export default function WeightChart({ weights }) {
   const s = [...weights].sort(oldestFirst);
@@ -18,7 +19,7 @@ export default function WeightChart({ weights }) {
         <g key={w.id}>
           <circle cx={xs(i)} cy={ys(w.weight)} r="4" fill="#4ade80"/>
           {(s.length - 1 - i) % step === 0 && <>
-            <text x={xs(i)} y={ys(w.weight)-8} textAnchor="middle" fill="#e0e0e0" fontSize="10">{w.weight}kg</text>
+            <text x={xs(i)} y={ys(w.weight)-8} textAnchor="middle" fill="#e0e0e0" fontSize="10">{kgText(w.weight)}</text>
             <text x={xs(i)} y={H-6} textAnchor="middle" fill="#888" fontSize="9">{formatShort(w.date)}</text>
           </>}
         </g>

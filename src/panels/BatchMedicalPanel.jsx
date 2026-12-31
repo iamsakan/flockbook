@@ -6,6 +6,7 @@ import { FormError, SaveButton, SelectField, TextField } from "../components/fie
 import { MEDICAL_TYPES } from "../utils/constants";
 import { today } from "../utils/dates";
 import { S } from "../utils/styles";
+import { plural } from "../utils/text";
 
 export default function BatchMedicalPanel({ onClose }) {
   const { sheep, save, nameOf } = useApp();
@@ -59,7 +60,7 @@ export default function BatchMedicalPanel({ onClose }) {
           );
         })}
         <FormError text={error}/>
-        <SaveButton style={{marginTop:16}} onSave={submit} disabled={selected.length === 0}>Primijeni na {selected.length} {selected.length === 1 ? "ovcu" : "ovaca"}</SaveButton>
+        <SaveButton style={{marginTop:16}} onSave={submit} disabled={selected.length === 0}>Primijeni na {plural(selected.length, "ovcu", "ovce", "ovaca")}</SaveButton>
       </div>
     </Sheet>
   );

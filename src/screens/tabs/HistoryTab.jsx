@@ -1,6 +1,7 @@
 import { formatShort, newestFirst } from "../../utils/dates";
 import { kgText } from "../../utils/numbers";
 import { G, S } from "../../utils/styles";
+import { lambText } from "../../utils/text";
 import { LAMB_SEX } from "./LambingForm";
 
 const LOOK = {
@@ -23,7 +24,7 @@ function Event({ type, data }) {
   const title = {fontWeight:600,fontSize:14}, note = data.notes && <div style={{fontSize:12,color:"#6b7c6e",marginTop:2}}>{data.notes}</div>;
   if (type === "weight") return <><div style={{...title,color:"#4ade80",fontSize:15}}>{kgText(data.weight)}</div><div style={{fontSize:12,color:"#6b7c6e"}}>Težina zabilježena</div></>;
   if (type === "medical") return <><div style={title}>{data.name}</div><div style={{fontSize:12,color:"#7dd3fc"}}>{data.type}{data.vet ? ` · ${data.vet}` : ""}</div>{note}</>;
-  if (type === "lambing") return <><div style={title}>{data.lambCount} {data.lambCount === 1 ? "janje" : "janjadi"} rođeno</div><div style={{fontSize:12,color:"#c4b5fd"}}>{LAMB_SEX[data.lambSex] || "Nepoznato"}{data.ramName && data.ramName !== "Nepoznat" ? ` · 🐏 ${data.ramName}` : ""}</div>{note}</>;
+  if (type === "lambing") return <><div style={title}>Jagnjenje: {lambText(data.lambCount)}</div><div style={{fontSize:12,color:"#c4b5fd"}}>{LAMB_SEX[data.lambSex] || "Nepoznato"}{data.ramName && data.ramName !== "Nepoznat" ? ` · 🐏 ${data.ramName}` : ""}</div>{note}</>;
   return <><div style={title}>{data.title}</div><div style={{fontSize:12,color:"#4ade80"}}>✓ Završeno</div></>;
 }
 

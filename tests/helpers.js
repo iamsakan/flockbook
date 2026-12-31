@@ -71,3 +71,42 @@ export const photoSizes = page => page.evaluate(() => new Promise((resolve, reje
 export const saved = page => expect(page.getByRole('status').filter({ hasText: 'Sačuvano' })).toBeVisible()
 
 export const card = (page, name) => page.getByTestId('ovca').filter({ hasText: name })
+
+// Ubaci EXIF u JPEG: datum snimanja i orijentaciju (6 = telefon je držan uspravno).
+export function withExif(jpeg, { date, orientation = 1 }) {
+  const text = Buffer.from(date.replaceAll('-', ':') + ' 10:20:30\0', 'latin1')
+  const tiff = Buffer.alloc(56 + text.length)
+  tiff.write('II', 0); tiff.writeUInt16LE(42, 2); tiff.writeUInt32LE(8, 4)
+  const field = (pos, tag, type, count, value) => {
+    tiff.writeUInt16LE(tag, pos); tiff.writeUInt16LE(type, pos + 2); tiff.writeUInt32LE(count, pos + 4); tiff.writeUInt32LE(value, pos + 8)
+  }
+  tiff.writeUInt16LE(2, 8)
+  field(10, 0x0112, 3, 1, orientation)
+  field(22, 0x8769, 4, 1, 38)
+  tiff.writeUInt16LE(1, 38)
+  field(40, 0x9003, 2, text.length, 56)
+  text.copy(tiff, 56)
+  const body = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), tiff])
+  const head = Buffer.from([0xff, 0xe1, 0, 0])
+  head.writeUInt16BE(body.length + 2, 2)
+  return Buffer.concat([jpeg.subarray(0, 2), head, body, jpeg.subarray(2)])
+}
+
+export async function addSheep(page, { tag = '', name = '', sex, date, photos } = {}) {
+  await page.getByRole('button', { name: 'Dodaj ovcu' }).click()
+  if (tag) await page.getByLabel(/Broj oznake/).fill(tag)
+  if (name) await page.getByLabel(/^Ime/).fill(name)
+  if (sex) await page.getByLabel('Spol').selectOption(sex)
+  if (date) await page.getByLabel(/Datum rođenja/).fill(date)
+  if (photos) {
+    await page.getByTestId('slike-galerija').setInputFiles(photos)
+    await expect(page.getByRole('group', { name: /Nova slika/ })).toHaveCount(photos.length, { timeout: 30_000 })
+  }
+  await page.getByRole('button', { name: 'Sačuvaj ovcu' }).click()
+  await expect(page.getByRole('button', { name: 'Sačuvaj ovcu' })).toHaveCount(0)
+  await historySettled(page)
+}
+
+// Zatvaranje prozora vraća historiju browsera za jedan korak (vidi utils/backButton.js).
+// To traje nekoliko milisekundi, a osvježavanje tačno u tom trenutku browser bi prekinuo.
+export const historySettled = page => expect.poll(() => page.evaluate(() => history.state?.depth || 0)).toBe(0)

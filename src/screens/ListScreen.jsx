@@ -73,8 +73,8 @@ function SheepCard({ sheep, offspringCount, onOpen, onPhoto }) {
 
 // filter = {search, status}; čuva ga App da ostane isti kad se korisnik vrati s profila.
 export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel, onAdd }) {
-  const { sheep, nameOf } = useApp();
-  const [viewing, setViewing] = useState(null);   // {photo, name}
+  const { sheep, sheepById, nameOf } = useApp();
+  const [viewing, setViewing] = useState(null);   // {sheep, startId}
 
   const offspringCount = useMemo(() => {
     const counts = new Map();
@@ -140,9 +140,9 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
           </div>
         )}
         {sheep.length > 0 && filtered.length === 0 && <p style={{...G.empty,padding:40,fontSize:14}}>Nema pronađenih ovaca.</p>}
-        {filtered.map(s => <SheepCard key={s.id} sheep={s} offspringCount={offspringCount.get(s.id) || 0} onOpen={() => onOpenSheep(s.id)} onPhoto={photo => setViewing({ photo, name: nameOf(s) })}/>)}
+        {filtered.map(s => <SheepCard key={s.id} sheep={s} offspringCount={offspringCount.get(s.id) || 0} onOpen={() => onOpenSheep(s.id)} onPhoto={photo => setViewing({ sheep: s, startId: photo.id })}/>)}
       </div>
-      {viewing && <PhotoViewer {...viewing} onClose={() => setViewing(null)}/>}
+      {viewing && <PhotoViewer sheep={sheepById.get(viewing.sheep.id) || viewing.sheep} startId={viewing.startId} onClose={() => setViewing(null)}/>}
     </div>
   );
 }

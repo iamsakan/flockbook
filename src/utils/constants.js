@@ -3,6 +3,7 @@
 export const MEDICAL_TYPES  = ["Vakcina","Antiparazitik","Antibiotik","Vitamin","Operacija","Ostalo"];
 export const REMINDER_TYPES = ["Vakcina","Antiparazitik","Antibiotik","Provjera težine","Njega kopita","Šišanje","Ostalo"];
 export const BREEDS         = ["Romanovska","Merino","Suffolk","Texel","Dorper","Romney","Corriedale","Ostalo"];
+export const PHOTO_VIEWS    = ["Sprijeda","Straga","Lijeva strana","Desna strana","Glava","Detalj"];
 export const STATUS_OPTIONS = ["Aktivna","Prodana","Uginula","Izgubljena"];
 
 export const STATUS_STYLE = {

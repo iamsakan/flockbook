@@ -143,6 +143,15 @@ export const addPhotos = (sheepId, photos) =>
     return saved.map(s => s.photo.id);
   });
 
+async function changePhoto(id, change) {
+  if (await db.photos.where("id").equals(id).modify(change) === 0) throw new Error("Slika više ne postoji u bazi.");
+}
+
+export const updatePhoto  = (id, fields) => changePhoto(id, photo => { Object.assign(photo, fields); });
+// Kao i kod ovaca: prvo samo oznaka, a stvarno brisanje poslije (purgeDeleted).
+export const deletePhoto  = id => changePhoto(id, photo => { photo.deletedAt = Date.now(); });
+export const restorePhoto = id => changePhoto(id, photo => { delete photo.deletedAt; });
+
 export const setMainPhoto = (sheepId, photoId) => updateSheep(sheepId, { mainPhotoId: photoId });
 
 // ── Rezervna kopija ──────────────────────────────────────────────────────────

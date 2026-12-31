@@ -1,18 +1,9 @@
 // Uređivanje i brisanje podataka.
 import { expect, test } from '@playwright/test'
-import { card, readTable, saved } from './helpers'
+import { addSheep, card, readTable, saved } from './helpers'
 
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE') }
 
-async function addSheep(page, { tag = '', name = '', sex, date }) {
-  await page.getByRole('button', { name: 'Dodaj ovcu' }).click()
-  if (tag) await page.getByLabel(/Broj oznake/).fill(tag)
-  if (name) await page.getByLabel(/^Ime/).fill(name)
-  if (sex) await page.getByLabel('Spol').selectOption(sex)
-  if (date) await page.getByLabel(/Datum rođenja/).fill(date)
-  await page.getByRole('button', { name: 'Sačuvaj ovcu' }).click()
-  await saved(page)
-}
 const tab = (page, name) => page.getByRole('tab', { name }).click()
 
 test('3. jagnjenje, profili jagnjadi, promjena spola i datuma rođenja', async ({ page }) => {

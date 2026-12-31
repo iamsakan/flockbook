@@ -1,14 +1,12 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useApp } from "../AppContext";
 import * as store from "../data/store";
 import { ParentPicker, ParentSelectButton } from "../components/ParentPicker";
 import { FormError, SaveButton, SelectField, TextField } from "../components/fields";
-import { useBlobUrl } from "../components/Photo";
+import { PhotoButtons, PhotoDraftList, usePhotoDrafts } from "../components/PhotoDrafts";
 import { useBackButton } from "../utils/backButton";
 import { BREEDS, STATUS_OPTIONS } from "../utils/constants";
-import { errorText } from "../utils/errors";
 import { birthDateWarning, sexWarning, tagWarning } from "../utils/family";
-import { processImage } from "../utils/images";
 import { G, S } from "../utils/styles";
 import { useUnsaved } from "../utils/unsaved";
 
@@ -20,11 +18,9 @@ export default function SheepFormScreen({ sheep, onClose }) {
   const isNew = !sheep;
   const [start] = useState(() => isNew ? EMPTY : Object.fromEntries(Object.keys(EMPTY).map(key => [key, sheep[key]])));
   const [form, setForm] = useState(start);
-  const [photo, setPhoto] = useState(null);
+  const photos = usePhotoDrafts();
   const [picking, setPicking] = useState(null);     // "mother" ili "father"
   const [error, setError] = useState("");
-  const photoInput = useRef(null);
-  const photoUrl = useBlobUrl(photo?.thumb, photo);
   const set = field => value => setForm(f => ({ ...f, [field]: value }));
 
   const warnings = {
@@ -33,7 +29,7 @@ export default function SheepFormScreen({ sheep, onClose }) {
     sex:  sexWarning(form.sex, sheep, flock),
   };
 
-  const dirty = photo !== null || JSON.stringify(form) !== JSON.stringify(start);
+  const dirty = photos.drafts.length > 0 || Boolean(photos.progress) || JSON.stringify(form) !== JSON.stringify(start);
   async function close() {
     if (dirty && !(await confirmDiscard())) return;
     onClose();
@@ -41,25 +37,13 @@ export default function SheepFormScreen({ sheep, onClose }) {
   useBackButton(close);
   useUnsaved(dirty);
 
-  async function choosePhoto(event) {
-    const file = event.target.files[0];
-    event.target.value = "";
-    if (!file) return;
-    try {
-      setPhoto(await processImage(file));
-      setError("");
-    } catch (e) {
-      setError(errorText(e));
-    }
-  }
-
   async function submit() {
     if (isNew && !dirty) return setError("Unesite bar jedan podatak, npr. broj oznake, ime ili sliku.");
     setError("");
     const problems = Object.values(warnings).filter(Boolean);
     if (problems.length && !(await ask({ title: "Provjerite unos", text: problems.join("\n"), yes: "Ipak sačuvaj", no: "Ispravi" }))) return;
     const fields = { ...form, tagNumber: form.tagNumber.trim(), name: form.name.trim(), color: form.color.trim(), notes: form.notes.trim() };
-    const ok = await save(() => isNew ? store.addSheep(fields, photo ? [photo] : []) : store.updateSheep(sheep.id, fields));
+    const ok = await save(() => isNew ? store.addSheep(fields, photos.drafts) : store.updateSheep(sheep.id, fields));
     if (ok) onClose();
   }
 
@@ -71,11 +55,9 @@ export default function SheepFormScreen({ sheep, onClose }) {
       </div>
       <div style={{padding:"16px 20px 80px"}}>
         {isNew && (
-          <div style={{display:"flex",justifyContent:"center",marginBottom:16}}>
-            <input ref={photoInput} type="file" accept="image/*" style={{display:"none"}} onChange={choosePhoto}/>
-            <button onClick={() => photoInput.current.click()} style={{width:90,height:90,borderRadius:18,background:"#1c2620",border:"2px dashed #2a3830",cursor:"pointer",overflow:"hidden",padding:0}}>
-              {photoUrl ? <img src={photoUrl} alt="Izabrana slika" style={G.photo}/> : <><div style={{fontSize:28}}>📷</div><div style={{fontSize:11,color:"#6b7c6e",marginTop:4}}>Dodaj sliku</div></>}
-            </button>
+          <div style={{marginBottom:16}}>
+            <PhotoButtons state={photos}/>
+            <PhotoDraftList state={photos}/>
           </div>
         )}
         <div style={S.formBox}>
@@ -95,7 +77,7 @@ export default function SheepFormScreen({ sheep, onClose }) {
             </div>
           </div>
           <FormError text={error}/>
-          <SaveButton onSave={submit}>{isNew ? "Sačuvaj ovcu" : "Sačuvaj izmjene"}</SaveButton>
+          <SaveButton onSave={submit} disabled={Boolean(photos.progress)}>{isNew ? "Sačuvaj ovcu" : "Sačuvaj izmjene"}</SaveButton>
           <button style={G.cancelBtn} onClick={close}>Odustani</button>
         </div>
       </div>

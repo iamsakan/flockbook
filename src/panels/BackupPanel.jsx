@@ -57,14 +57,14 @@ export default function BackupPanel({ onClose }) {
     <Sheet title="💾 Rezervna kopija" onClose={onClose} locked={!backup && !error}>
       <div style={{padding:"16px 20px 0",fontSize:14,lineHeight:1.5}}>
         {!backup && !error && <p role="status" style={G.empty}>{progress}</p>}
-        {error && <p role="alert" style={{color:"#f87171"}}>Rezervna kopija nije napravljena. {errorText(error)}</p>}
+        {error && <p role="alert" style={{color:"var(--red)"}}>Rezervna kopija nije napravljena. {errorText(error)}</p>}
         {backup && <>
-          <div style={{background:"#192219",border:"1px solid #243329",borderRadius:12,padding:14,overflowWrap:"anywhere"}}>
+          <div style={{background:"var(--card-soft)",border:"1px solid var(--soft)",borderRadius:12,padding:14,overflowWrap:"anywhere"}}>
             <div style={{fontWeight:600}}>{backup.file.name}</div>
-            <div style={{fontSize:13,color:"#7b9b82",marginTop:4}}>{sheepText(backup.sheep)} · {photoText(backup.photos)} · {formatSize(backup.file.size)}</div>
+            <div style={{fontSize:13,color:"var(--label)",marginTop:4}}>{sheepText(backup.sheep)} · {photoText(backup.photos)} · {formatSize(backup.file.size)}</div>
           </div>
-          {backup.missing > 0 && <p role="alert" style={{color:"#fbbf24",marginTop:10}}>⚠️ Broj slika kojih nema u memoriji i nisu u kopiji: {backup.missing}.</p>}
-          <p style={{fontSize:13,color:"#7b9b82",marginTop:12}}>Čuvajte kopiju izvan ovog telefona: pošaljite je sebi e-poštom ili porukom, ili je spremite na računar.</p>
+          {backup.missing > 0 && <p role="alert" style={{color:"var(--yellow)",marginTop:10}}>⚠️ Broj slika kojih nema u memoriji i nisu u kopiji: {backup.missing}.</p>}
+          <p style={{fontSize:13,color:"var(--label)",marginTop:12}}>Čuvajte kopiju izvan ovog telefona: pošaljite je sebi e-poštom ili porukom, ili je spremite na računar.</p>
           {canShare && <button style={G.saveBtn} onClick={share}>Podijeli</button>}
           <button style={canShare ? {...G.blueBtn,width:"100%",marginTop:10,padding:12} : G.saveBtn} onClick={download}>Preuzmi na uređaj</button>
         </>}

@@ -4,6 +4,7 @@ import * as store from "./data/store";
 import { errorText } from "./utils/errors";
 import { displayName } from "./utils/names";
 import { photoText, sheepText } from "./utils/text";
+import { applyTheme } from "./utils/theme";
 import Toast from "./components/Toast";
 import ConfirmDialog from "./components/ConfirmDialog";
 
@@ -13,7 +14,7 @@ export const useApp = () => useContext(AppContext);
 const NORMAL_TOAST_MS = 2500, UNDO_TOAST_MS = 8000;
 
 export function AppProvider({ children }) {
-  const [flock, setFlock] = useState(null);     // {sheep, photos, lastBackup}; null dok se učitava
+  const [flock, setFlock] = useState(null);     // {sheep, photos, lastBackup, theme}; null dok se učitava
   const [startError, setStartError] = useState(null);
   const [toast, setToast] = useState(null);
   const [question, setQuestion] = useState(null);
@@ -89,6 +90,10 @@ export function AppProvider({ children }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [refresh]);
 
+  // ── Izgled: svijetli ili tamni ────────────────────────────────────────────
+  const theme = flock?.theme || "light";
+  useEffect(() => applyTheme(theme), [theme]);
+
   // ── Slike po ovci, najnovija prva ─────────────────────────────────────────
   const photosBySheep = useMemo(() => {
     const map = new Map();
@@ -108,13 +113,13 @@ export function AppProvider({ children }) {
     const photosOf = id => photosBySheep.get(id) || [];
     return {
       loaded: flock !== null, startError, start, sheep, lastBackup: flock?.lastBackup || null,
-      photoCount: flock?.photos.length || 0,
+      photoCount: flock?.photos.length || 0, theme,
       sheepById, photosOf,
       nameOf: s => displayName(s, sheepById),
       mainPhotoOf: s => photosOf(s.id).find(p => p.id === s.mainPhotoId) || photosOf(s.id)[0] || null,
       refresh, save, ask, confirmDiscard, showToast,
     };
-  }, [flock, photosBySheep, startError, start, refresh, save, ask, confirmDiscard, showToast]);
+  }, [flock, theme, photosBySheep, startError, start, refresh, save, ask, confirmDiscard, showToast]);
 
   return (
     <AppContext.Provider value={value}>

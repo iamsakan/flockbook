@@ -67,21 +67,21 @@ export default function DetailScreen({ sheep, tab, onTab, onOpen, onEdit, onBack
           {sheep.tagNumber && <span style={S.tag}>#{sheep.tagNumber}</span>}
           <span style={S.sexBadge(sheep.sex)}>{SEX_BADGE[sheep.sex]}</span>
           <span style={{background:ss.bg,color:ss.color,border:`1px solid ${ss.border}`,borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>{sheep.status}</span>
-          <button style={S.editBtn("#4ade80")} onClick={leave(onEdit)}>✏️ Uredi</button>
+          <button style={S.editBtn("var(--green)")} onClick={leave(onEdit)}>✏️ Uredi</button>
         </div>
       </div>
 
       <div style={{padding:"0 20px",display:"flex",alignItems:"center",gap:16}}>
         <button aria-label={mainPhoto ? "Otvori sliku" : "Dodaj sliku"} onClick={mainPhoto ? () => setViewing({ photoId: mainPhoto.id, view: "" }) : leave(() => onTab("slike"))} style={{position:"relative",background:"none",border:"none",padding:0,cursor:"pointer",flexShrink:0}}>
-          <SheepAvatar sheep={sheep} size={68} style={{background:"#1c2620",border:"2px solid #2a3830"}}/>
-          {!mainPhoto && <span aria-hidden="true" style={{position:"absolute",bottom:4,right:4,background:"#4ade80",borderRadius:4,width:18,height:18,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10}}>📷</span>}
+          <SheepAvatar sheep={sheep} size={68} style={{background:"var(--card)",border:"2px solid var(--border)"}}/>
+          {!mainPhoto && <span aria-hidden="true" style={{position:"absolute",bottom:4,right:4,background:"var(--green)",borderRadius:4,width:18,height:18,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10}}>📷</span>}
         </button>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:22,fontWeight:700,fontFamily:TITLE_FONT,overflowWrap:"anywhere"}}>{nameOf(sheep)}</div>
-          <div style={{color:"#6b7c6e",fontSize:13,marginTop:2}}>{[sheep.breed, sheep.birthDate && getAge(sheep.birthDate)].filter(Boolean).join(" · ")}</div>
-          {overdue > 0 && <div style={{marginTop:4,background:"#2d1212",border:"1px solid #5c1a1a",borderRadius:6,padding:"3px 8px",fontSize:11,color:"#f87171",display:"inline-block"}}>⚠️ {overdue} kasni</div>}
+          <div style={{color:"var(--muted)",fontSize:13,marginTop:2}}>{[sheep.breed, sheep.birthDate && getAge(sheep.birthDate)].filter(Boolean).join(" · ")}</div>
+          {overdue > 0 && <div style={{marginTop:4,background:"var(--red-bg)",border:"1px solid var(--red-border)",borderRadius:6,padding:"3px 8px",fontSize:11,color:"var(--red)",display:"inline-block"}}>⚠️ {overdue} kasni</div>}
         </div>
-        {last && <div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:26,fontWeight:700,color:"#4ade80"}}>{String(last.weight).replace(".", ",")}<span style={{fontSize:14}}>kg</span></div><div style={{fontSize:11,color:"#6b7c6e"}}>Posljednja</div></div>}
+        {last && <div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:26,fontWeight:700,color:"var(--green)"}}>{String(last.weight).replace(".", ",")}<span style={{fontSize:14}}>kg</span></div><div style={{fontSize:11,color:"var(--muted)"}}>Posljednja</div></div>}
       </div>
 
       <div style={{padding:"10px 20px 0",display:"flex",gap:6,overflowX:"auto"}}>

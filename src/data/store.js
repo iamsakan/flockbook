@@ -38,13 +38,14 @@ export async function getStorageInfo() {
 
 // Sve što ekranima treba. Velike slike se ne učitavaju ovdje, nego preko getPhotoFile.
 export async function loadFlock() {
-  const [sheep, photos, lastBackup] = await Promise.all([
-    db.sheep.toArray(), db.photos.toArray(), db.meta.get("lastBackup"),
+  const [sheep, photos, lastBackup, theme] = await Promise.all([
+    db.sheep.toArray(), db.photos.toArray(), db.meta.get("lastBackup"), db.meta.get("theme"),
   ]);
   return {
     sheep: sheep.filter(s => !s.deletedAt).sort((a, b) => a.createdAt - b.createdAt),
     photos: photos.filter(p => !p.deletedAt),
     lastBackup: lastBackup?.at || null,
+    theme: theme?.name || "light",
   };
 }
 
@@ -157,6 +158,11 @@ export const setMainPhoto = (sheepId, photoId) => updateSheep(sheepId, { mainPho
 // ── Rezervna kopija ──────────────────────────────────────────────────────────
 
 export const markBackupDone = () => db.meta.put({ key: "lastBackup", at: new Date().toISOString() });
+
+// ── Izgled ───────────────────────────────────────────────────────────────────
+
+// name je "light" (svijetli) ili "dark" (tamni).
+export const saveTheme = name => db.meta.put({ key: "theme", name });
 
 // ── Čišćenje ─────────────────────────────────────────────────────────────────
 

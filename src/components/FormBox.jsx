@@ -19,7 +19,7 @@ export default function FormBox({ values, saveLabel, error, onSave, onClose, chi
   return (
     <div style={S.formBox}>
       <div style={{display:"grid",gap:12}}>{children}</div>
-      {error && <div role="alert" style={{fontSize:13,color:"#f87171",marginTop:10}}>⚠️ {error}</div>}
+      {error && <div role="alert" style={{fontSize:13,color:"var(--red)",marginTop:10}}>⚠️ {error}</div>}
       <SaveButton onSave={onSave}>{saveLabel}</SaveButton>
       <button style={G.cancelBtn} onClick={close}>Odustani</button>
     </div>

@@ -12,15 +12,15 @@ export default function WeightChart({ weights }) {
   const step = Math.ceil(s.length / 6);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:120}} role="img" aria-label="Grafikon težine">
-      <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4ade80" stopOpacity="0.25"/><stop offset="100%" stopColor="#4ade80" stopOpacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--green)" stopOpacity="0.25"/><stop offset="100%" stopColor="var(--green)" stopOpacity="0"/></linearGradient></defs>
       <polygon points={`${xs(0)},${H-pad} ${pts} ${xs(s.length-1)},${H-pad}`} fill="url(#wg)"/>
-      <polyline points={pts} fill="none" stroke="#4ade80" strokeWidth="2.5" strokeLinejoin="round"/>
+      <polyline points={pts} fill="none" stroke="var(--green)" strokeWidth="2.5" strokeLinejoin="round"/>
       {s.map((w, i) => (
         <g key={w.id}>
-          <circle cx={xs(i)} cy={ys(w.weight)} r="4" fill="#4ade80"/>
+          <circle cx={xs(i)} cy={ys(w.weight)} r="4" fill="var(--green)"/>
           {(s.length - 1 - i) % step === 0 && <>
-            <text x={xs(i)} y={ys(w.weight)-8} textAnchor="middle" fill="#e0e0e0" fontSize="10">{kgText(w.weight)}</text>
-            <text x={xs(i)} y={H-6} textAnchor="middle" fill="#888" fontSize="9">{formatShort(w.date)}</text>
+            <text x={xs(i)} y={ys(w.weight)-8} textAnchor="middle" fill="var(--text)" fontSize="10">{kgText(w.weight)}</text>
+            <text x={xs(i)} y={H-6} textAnchor="middle" fill="var(--muted)" fontSize="9">{formatShort(w.date)}</text>
           </>}
         </g>
       ))}

@@ -4,7 +4,7 @@ import { G } from "../utils/styles";
 
 // Upozorenje ispod polja. Ne sprečava spremanje.
 function Hint({ text }) {
-  return text ? <div style={{fontSize:12,color:"#fbbf24",marginTop:5,lineHeight:1.4}}>⚠️ {text}</div> : null;
+  return text ? <div style={{fontSize:12,color:"var(--yellow)",marginTop:5,lineHeight:1.4}}>⚠️ {text}</div> : null;
 }
 
 // Polje s natpisom. type: "text", "date", "decimal" (broj sa zarezom ili tačkom), "long" (više redova).
@@ -56,5 +56,5 @@ export function SaveButton({ onSave, disabled, style, children }) {
 }
 
 export function FormError({ text }) {
-  return text ? <div role="alert" style={{fontSize:13,color:"#f87171",marginTop:10}}>⚠️ {text}</div> : null;
+  return text ? <div role="alert" style={{fontSize:13,color:"var(--red)",marginTop:10}}>⚠️ {text}</div> : null;
 }

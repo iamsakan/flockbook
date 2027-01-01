@@ -30,10 +30,10 @@ export default function BatchWeighPanel({ onClose }) {
       <div style={{padding:"14px 20px 0"}}>
         <div style={{marginBottom:12}}><TextField label="Datum vaganja" type="date" value={date} onChange={setDate}/></div>
         {active.map(s => (
-          <div key={s.id} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid #1e2a22"}}>
+          <div key={s.id} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid var(--line)"}}>
             <div style={{flex:1,fontWeight:600,fontSize:14}}>
               {nameOf(s)}
-              {s.name && s.tagNumber && <div style={{fontSize:12,fontWeight:400,color:"#6b7c6e"}}>Oznaka #{s.tagNumber}</div>}
+              {s.name && s.tagNumber && <div style={{fontSize:12,fontWeight:400,color:"var(--muted)"}}>Oznaka #{s.tagNumber}</div>}
             </div>
             <input style={{...G.input,width:90,textAlign:"center",padding:"8px 10px"}} inputMode="decimal" placeholder="kg" aria-label={`Težina: ${nameOf(s)}`}
               value={weights[s.id] || ""} onChange={e => setWeights({ ...weights, [s.id]: e.target.value })}/>

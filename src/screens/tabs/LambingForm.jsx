@@ -25,7 +25,7 @@ function savedSexes(lambing, count) {
   return Array.from({ length: count }, (_, i) => own[own.length - count + i] || common);
 }
 
-const roundBtn = {width:44,height:44,borderRadius:12,background:"#243329",border:"1px solid #2d4a35",color:"#4ade80",fontSize:22,fontWeight:700,cursor:"pointer"};
+const roundBtn = {width:44,height:44,borderRadius:12,background:"var(--soft)",border:"1px solid var(--green-border)",color:"var(--green)",fontSize:22,fontWeight:700,cursor:"pointer"};
 
 // Novo jagnjenje (bez "lambing") ili uređivanje postojećeg.
 export default function LambingForm({ mother, lambing, onDone }) {
@@ -100,16 +100,16 @@ export default function LambingForm({ mother, lambing, onDone }) {
 
       {lambs.length > 0 && (
         <label style={{display:"flex",alignItems:"center",gap:10,fontSize:14,cursor:"pointer",padding:"6px 0"}}>
-          <input type="checkbox" checked={open} onChange={e => setOpen(e.target.checked)} style={{width:22,height:22,accentColor:"#4ade80",flexShrink:0}}/>
+          <input type="checkbox" checked={open} onChange={e => setOpen(e.target.checked)} style={{width:22,height:22,accentColor:"var(--green)",flexShrink:0}}/>
           <span>{profiles.length ? `Otvori profile za jagnjad koja ih nema (${lambs.length})` : "Odmah otvori profil za svako jagnje"}
-            <span style={{display:"block",fontSize:12,color:"#7b9b82"}}>Majka, otac i datum rođenja upisuju se sami</span></span>
+            <span style={{display:"block",fontSize:12,color:"var(--label)"}}>Majka, otac i datum rođenja upisuju se sami</span></span>
         </label>
       )}
 
-      {profiles.map((p, i) => <div key={p.id} style={{fontSize:13,color:"#a3c9ab"}}>Jagnje {i + 1}: {nameOf(p)} · {SEX_TEXT[p.sex]} (ima profil)</div>)}
+      {profiles.map((p, i) => <div key={p.id} style={{fontSize:13,color:"var(--text-2)"}}>Jagnje {i + 1}: {nameOf(p)} · {SEX_TEXT[p.sex]} (ima profil)</div>)}
 
       {lambs.map((lamb, i) => (
-        <div key={i} role="group" aria-label={`Jagnje ${profiles.length + i + 1}`} style={{background:"#192219",border:"1px solid #243329",borderRadius:12,padding:"10px 12px"}}>
+        <div key={i} role="group" aria-label={`Jagnje ${profiles.length + i + 1}`} style={{background:"var(--card-soft)",border:"1px solid var(--soft)",borderRadius:12,padding:"10px 12px"}}>
           <div style={{fontSize:13,fontWeight:600,marginBottom:8}}>Jagnje {profiles.length + i + 1}</div>
           <div style={{display:"flex",gap:6}}>
             {Object.entries(SEX_TEXT).map(([sex, text]) => (
@@ -122,7 +122,7 @@ export default function LambingForm({ mother, lambing, onDone }) {
 
       {relatedChanged && profiles.length > 0 && (
         <label style={{display:"flex",alignItems:"center",gap:10,fontSize:14,cursor:"pointer"}}>
-          <input type="checkbox" checked={sync} onChange={e => setSync(e.target.checked)} style={{width:22,height:22,accentColor:"#4ade80",flexShrink:0}}/>
+          <input type="checkbox" checked={sync} onChange={e => setSync(e.target.checked)} style={{width:22,height:22,accentColor:"var(--green)",flexShrink:0}}/>
           Promijeni datum rođenja i oca i na profilima jagnjadi ({profiles.length})
         </label>
       )}

@@ -36,7 +36,7 @@ export default function SalePanel({ sheep, onClose }) {
   return (
     <Sheet title="💰 Bilješka o prodaji" subtitle={nameOf(sheep)} onClose={onClose} dirty={JSON.stringify(form) !== JSON.stringify(start)}>
       <div style={{padding:"14px 20px 0"}}>
-        <div style={{background:"#1e293b",border:"1px solid #1e3a5f",borderRadius:10,padding:"10px 14px",marginBottom:14,fontSize:13,color:"#7dd3fc"}}>
+        <div style={{background:"var(--blue-bg)",border:"1px solid var(--blue-border)",borderRadius:10,padding:"10px 14px",marginBottom:14,fontSize:13,color:"var(--blue)"}}>
           ℹ️ Ovi podaci nisu obavezni, možete ih preskočiti
         </div>
         <div style={{display:"grid",gap:10}}>
@@ -47,7 +47,7 @@ export default function SalePanel({ sheep, onClose }) {
         <FormError text={error}/>
         <SaveButton onSave={submit}>{sheep.status === "Prodana" ? "Sačuvaj" : "✓ Sačuvaj i označi kao prodanu"}</SaveButton>
         {sheep.status !== "Prodana" && <button style={G.cancelBtn} onClick={skip}>Preskoči, samo označi kao prodanu</button>}
-        {sheep.status === "Prodana" && sheep.saleInfo && <button style={{...G.cancelBtn,color:"#f87171"}} onClick={remove}>🗑️ Obriši podatke o prodaji</button>}
+        {sheep.status === "Prodana" && sheep.saleInfo && <button style={{...G.cancelBtn,color:"var(--red)"}} onClick={remove}>🗑️ Obriši podatke o prodaji</button>}
       </div>
     </Sheet>
   );

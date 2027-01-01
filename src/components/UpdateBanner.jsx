@@ -20,10 +20,10 @@ export default function UpdateBanner() {
   }
 
   return (
-    <div role="region" aria-label="Nova verzija" style={{...S.app,minHeight:0,background:"#1e293b",borderBottom:"1px solid #1e3a5f",color:"#7dd3fc",
+    <div role="region" aria-label="Nova verzija" style={{...S.app,minHeight:0,background:"var(--blue-bg)",borderBottom:"1px solid var(--blue-border)",color:"var(--blue)",
       display:"flex",alignItems:"center",gap:10,padding:"10px 20px",fontSize:14}}>
       <span style={{flex:1}}>Dostupna je nova verzija</span>
-      <button onClick={update} style={{background:"#7dd3fc",color:"#0b1a2b",border:"none",borderRadius:8,padding:"9px 14px",fontWeight:700,fontSize:13,cursor:"pointer"}}>Ažuriraj</button>
+      <button onClick={update} style={{background:"var(--blue)",color:"var(--on-blue)",border:"none",borderRadius:8,padding:"9px 14px",fontWeight:700,fontSize:13,cursor:"pointer"}}>Ažuriraj</button>
       <button onClick={() => setLater(true)} aria-label="Kasnije" style={{background:"transparent",border:"none",color:"inherit",fontSize:16,padding:8,cursor:"pointer"}}>✕</button>
     </div>
   );

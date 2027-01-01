@@ -1,14 +1,114 @@
+/* Sve boje aplikacije. Prvo svijetli izgled (početni), ispod njega tamni. */
+:root {
+  color-scheme: light;
+  --bg: #f3f6f2;             /* pozadina ekrana */
+  --card: #ffffff;           /* kartice i dugmad */
+  --card-off: #e9ede8;       /* ovca koja više nije aktivna */
+  --off-opacity: 1;
+  --card-soft: #f8faf7;      /* zapisi unutar kartica */
+  --soft: #e1ede4;           /* oznake i prazno mjesto za sliku */
+  --field: #ffffff;          /* polja za unos */
+  --field-border: #9fb0a4;
+  --border: #cfd9d1;
+  --line: #dfe6e0;           /* tanke linije između redova */
+  --shade: rgba(20, 35, 25, 0.5);  /* zatamnjenje iza prozora */
+  --neutral-bg: #e6eae6;
+
+  --text: #18221b;
+  --text-2: #37493c;
+  --label: #4a5d4f;
+  --muted: #556659;
+
+  --green: #157038;
+  --green-2: #157038;
+  --on-green: #ffffff;       /* slova na zelenom dugmetu */
+  --green-bg: #e0f2e5;
+  --green-border: #a9d3b5;
+
+  --blue: #0b5c8a;
+  --on-blue: #ffffff;
+  --blue-bg: #e2eff9;
+  --blue-soft: #f2f8fc;
+  --blue-border: #b3d3e8;
+
+  --red: #b91c1c;
+  --red-bg: #fdeaea;
+  --red-border: #f0b8b8;
+
+  --yellow: #875000;
+  --yellow-2: #6f5218;
+  --yellow-bg: #fff3d6;
+  --yellow-border: #e5c47d;
+
+  --orange: #9a3d0c;
+  --orange-bg: #fdeadb;
+
+  --purple: #5b3cc4;
+  --purple-bg: #f5f2fe;
+  --purple-strong: #e9e2fc;
+  --purple-border: #d6cbf7;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111714;
+  --card: #1c2620;
+  --card-off: #181e18;
+  --off-opacity: 0.75;
+  --card-soft: #192219;
+  --soft: #243329;
+  --field: #111714;
+  --field-border: #2a3830;
+  --border: #2a3830;
+  --line: #1e2a22;
+  --shade: rgba(0, 0, 0, 0.7);
+  --neutral-bg: #2a2f2b;
+
+  --text: #e8ede9;
+  --text-2: #a3c9ab;
+  --label: #8fa394;
+  --muted: #6b7c6e;
+
+  --green: #4ade80;
+  --green-2: #86efac;
+  --on-green: #0d1f14;
+  --green-bg: #1f2d1f;
+  --green-border: #2d4a35;
+
+  --blue: #7dd3fc;
+  --on-blue: #0b1a2b;
+  --blue-bg: #1e293b;
+  --blue-soft: #1a1f2e;
+  --blue-border: #1e3a5f;
+
+  --red: #f87171;
+  --red-bg: #2d1212;
+  --red-border: #5c1a1a;
+
+  --yellow: #fbbf24;
+  --yellow-2: #c9973f;
+  --yellow-bg: #2d2412;
+  --yellow-border: #5c3d14;
+
+  --orange: #fb923c;
+  --orange-bg: #2d1f12;
+
+  --purple: #c4b5fd;
+  --purple-bg: #1f1a2e;
+  --purple-strong: #2d1f4e;
+  --purple-border: #302848;
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { height: 100%; background: #111714; }
-body { height: 100%; background: #111714; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+html { height: 100%; background: var(--bg); }
+body { height: 100%; background: var(--bg); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 #root { min-height: 100%; }
-input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.8); opacity: 0.7; }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
-select option { background: #1c2620; color: #e8ede9; }
+select option { background: var(--card); color: var(--text); }
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2a3830; border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 * { -webkit-tap-highlight-color: transparent; }
 @media (display-mode: standalone) {
   body {

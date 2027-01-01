@@ -8,6 +8,7 @@ import { useBackButton } from "../utils/backButton";
 import { formatDate, getAge } from "../utils/dates";
 import { S } from "../utils/styles";
 
+// Slike se uvijek gledaju na crnoj pozadini, pa boje ovdje ne zavise od izgleda aplikacije.
 const round = {background:"rgba(255,255,255,0.18)",border:"none",borderRadius:"50%",width:44,height:44,cursor:"pointer",fontSize:20,color:"#fff",flexShrink:0};
 const action = {background:"transparent",border:"none",color:"#e8ede9",fontSize:13,padding:"12px 10px",cursor:"pointer",fontFamily:"inherit"};
 

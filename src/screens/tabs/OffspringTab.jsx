@@ -13,8 +13,8 @@ export default function OffspringTab({ sheep, offspring, onOpen }) {
       {offspring.length === 0 && (
         <div style={{textAlign:"center",padding:"30px 20px"}}>
           <div style={{fontSize:40,marginBottom:12}}>🐑</div>
-          <div style={{color:"#6b7c6e",fontSize:14}}>Nema zabilježenih potomaka.</div>
-          <div style={{color:"#6b7c6e",fontSize:12,marginTop:6}}>Pri dodavanju novog jagnjeta odaberite ovu životinju kao majku ili oca.</div>
+          <div style={{color:"var(--muted)",fontSize:14}}>Nema zabilježenih potomaka.</div>
+          <div style={{color:"var(--muted)",fontSize:12,marginTop:6}}>Pri dodavanju novog jagnjeta odaberite ovu životinju kao majku ili oca.</div>
         </div>
       )}
       {offspring.map(child => {
@@ -31,15 +31,15 @@ export default function OffspringTab({ sheep, offspring, onOpen }) {
                 <span style={{fontWeight:600,fontSize:14,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nameOf(child)}</span>
               </div>
               <div style={{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap"}}>
-                <span style={{background:isMother?"#1f2d1f":"#1e293b",color:isMother?"#86efac":"#7dd3fc",borderRadius:6,padding:"2px 7px",fontSize:10,fontWeight:700}}>{isMother ? "Majka" : "Otac"}</span>
+                <span style={{background:isMother?"var(--green-bg)":"var(--blue-bg)",color:isMother?"var(--green-2)":"var(--blue)",borderRadius:6,padding:"2px 7px",fontSize:10,fontWeight:700}}>{isMother ? "Majka" : "Otac"}</span>
                 <span style={S.pill}>{child.breed}</span>
-                <span style={{fontSize:11,color:"#6b7c6e"}}>{getAge(child.birthDate)}</span>
+                <span style={{fontSize:11,color:"var(--muted)"}}>{getAge(child.birthDate)}</span>
                 {child.status !== "Aktivna" && <span style={{background:css.bg,color:css.color,borderRadius:20,padding:"1px 7px",fontSize:10}}>{child.status}</span>}
               </div>
             </div>
             <div style={{textAlign:"right",flexShrink:0}}>
-              {last ? <><div style={{fontWeight:700,fontSize:16,color:"#4ade80"}}>{String(last.weight).replace(".", ",")}<span style={{fontSize:10}}>kg</span></div><div style={{fontSize:10,color:"#6b7c6e"}}>{formatShort(last.date)}</div></>
-                : <div style={{fontSize:11,color:"#6b7c6e"}}>Nema težine</div>}
+              {last ? <><div style={{fontWeight:700,fontSize:16,color:"var(--green)"}}>{String(last.weight).replace(".", ",")}<span style={{fontSize:10}}>kg</span></div><div style={{fontSize:10,color:"var(--muted)"}}>{formatShort(last.date)}</div></>
+                : <div style={{fontSize:11,color:"var(--muted)"}}>Nema težine</div>}
             </div>
           </div>
         );

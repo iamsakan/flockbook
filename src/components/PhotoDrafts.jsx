@@ -65,9 +65,9 @@ export function PhotoButtons({ state }) {
 function Draft({ draft, onChange, onRemove, number }) {
   const url = useBlobUrl(draft.thumb, draft.id);
   return (
-    <div role="group" aria-label={`Nova slika ${number}`} style={{background:"#192219",border:"1px solid #243329",borderRadius:12,padding:12}}>
+    <div role="group" aria-label={`Nova slika ${number}`} style={{background:"var(--card-soft)",border:"1px solid var(--soft)",borderRadius:12,padding:12}}>
       <div style={{display:"flex",gap:12}}>
-        <div style={{width:110,height:110,borderRadius:10,overflow:"hidden",flexShrink:0,background:"#243329",position:"relative"}}>
+        <div style={{width:110,height:110,borderRadius:10,overflow:"hidden",flexShrink:0,background:"var(--soft)",position:"relative"}}>
           {url && <img src={url} alt={`Nova slika ${number}`} style={G.photo}/>}
           <button type="button" onClick={onRemove} aria-label={`Ukloni sliku ${number}`} style={{position:"absolute",top:4,right:4,width:36,height:36,borderRadius:"50%",border:"none",background:"rgba(0,0,0,0.65)",color:"#fff",fontSize:15,cursor:"pointer"}}>✕</button>
         </div>
@@ -85,7 +85,7 @@ export function PhotoDraftList({ state }) {
   return (
     <>
       {state.progress && <p role="status" style={{...G.empty,padding:"14px 0"}}>{state.progress}</p>}
-      {state.error && <p role="alert" style={{color:"#f87171",fontSize:13,lineHeight:1.5,marginTop:10,overflowWrap:"anywhere"}}>⚠️ {state.error}</p>}
+      {state.error && <p role="alert" style={{color:"var(--red)",fontSize:13,lineHeight:1.5,marginTop:10,overflowWrap:"anywhere"}}>⚠️ {state.error}</p>}
       {state.drafts.length > 0 && (
         <div style={{display:"grid",gap:10,marginTop:12}}>
           {state.drafts.map((d, i) => <Draft key={d.id} number={i + 1} draft={d} onChange={change => state.update(d.id, change)} onRemove={() => state.remove(d.id)}/>)}

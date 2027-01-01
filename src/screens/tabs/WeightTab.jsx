@@ -46,7 +46,7 @@ export default function WeightTab({ sheep }) {
         <button style={S.actionBtn} onClick={() => setEditing(editing === "new" ? null : "new")}>+ Dodaj</button>
       </div>
       {editing === "new" && <WeightForm sheepId={sheep.id} onDone={() => setEditing(null)}/>}
-      {sorted.length > 1 && <div style={{background:"#1c2620",border:"1px solid #2a3830",borderRadius:16,padding:"12px 8px",marginTop:8}}><WeightChart weights={sheep.weights}/></div>}
+      {sorted.length > 1 && <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:16,padding:"12px 8px",marginTop:8}}><WeightChart weights={sheep.weights}/></div>}
       <div style={{marginTop:12}}>
         {sorted.length === 0 && <p style={G.empty}>Nema zapisa težine.</p>}
         {sorted.map((w, i) => {
@@ -55,9 +55,9 @@ export default function WeightTab({ sheep }) {
           if (editing === w.id) return <WeightForm key={w.id} sheepId={sheep.id} record={w} onDone={() => setEditing(null)}/>;
           return (
             <div key={w.id} style={S.infoRow}>
-              <span style={{color:"#7b9b82",fontSize:13,width:100}}>{formatDate(w.date)}</span>
-              <span style={{fontWeight:700,fontSize:17,color:"#4ade80",flex:1}}>{kgText(w.weight)}</span>
-              {diff !== null && <span style={{fontSize:12,color:diff>=0?"#4ade80":"#f87171"}}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1).replace(".", ",")}</span>}
+              <span style={{color:"var(--label)",fontSize:13,width:100}}>{formatDate(w.date)}</span>
+              <span style={{fontWeight:700,fontSize:17,color:"var(--green)",flex:1}}>{kgText(w.weight)}</span>
+              {diff !== null && <span style={{fontSize:12,color:diff>=0?"var(--green)":"var(--red)"}}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1).replace(".", ",")}</span>}
               <RecordActions label={label} onEdit={() => setEditing(w.id)} onDelete={() => remove(w, label)}/>
             </div>
           );

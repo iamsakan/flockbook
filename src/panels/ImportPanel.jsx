@@ -47,7 +47,7 @@ export default function ImportPanel({ onClose }) {
   return (
     <Sheet title="📂 Uvoz rezervne kopije" onClose={onClose} locked={Boolean(progress)}>
       <div style={{padding:"16px 20px 0",fontSize:14,lineHeight:1.5}}>
-        <p style={{color:"#a3c9ab"}}>Izaberite rezervnu kopiju (ZIP) ili stari JSON fajl. Uvoz zamjenjuje sve podatke koji su sada u aplikaciji.</p>
+        <p style={{color:"var(--text-2)"}}>Izaberite rezervnu kopiju (ZIP) ili stari JSON fajl. Uvoz zamjenjuje sve podatke koji su sada u aplikaciji.</p>
         {/* Bez "accept": Android fajlove primljene porukom nekad ne prepozna kao ZIP i ne bi se mogli izabrati. */}
         <input ref={input} type="file" style={{display:"none"}} onChange={choose} data-testid="uvoz-fajl"/>
         {progress ? <p role="status" style={G.empty}>{progress}</p>

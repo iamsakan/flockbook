@@ -20,19 +20,19 @@ function MatingBox({ sheep }) {
   const birth = expectedBirth(sheep), done = birthAfterMating(sheep);
   return (
     <div style={{...S.purpleBox,borderRadius:14,padding:"14px 16px",marginBottom:14}}>
-      <div style={{...S.secTit,color:"#c4b5fd"}}>Parenje</div>
+      <div style={{...S.secTit,color:"var(--purple)"}}>Parenje</div>
       <TextField label="Datum posljednjeg parenja" type="date" value={date} onChange={setDate}/>
       {changed && <SaveButton onSave={() => save(() => store.updateSheep(sheep.id, { matingDate: date || null }))}>Sačuvaj datum parenja</SaveButton>}
       {!changed && birth && (
-        <div style={{marginTop:12,background:"#2d1f4e",borderRadius:10,padding:"12px 14px"}}>
-          <div style={{fontSize:12,color:"#c4b5fd",marginBottom:4}}>Očekivani datum poroda (+ {GESTATION_DAYS} dana)</div>
-          <div style={{fontSize:18,fontWeight:700,color:"#e8ede9"}}>{formatDate(birth.date)}</div>
-          <div style={{fontSize:13,marginTop:4,fontWeight:600,color:birth.days<0?"#f87171":birth.days===0?"#4ade80":"#c4b5fd"}}>
+        <div style={{marginTop:12,background:"var(--purple-strong)",borderRadius:10,padding:"12px 14px"}}>
+          <div style={{fontSize:12,color:"var(--purple)",marginBottom:4}}>Očekivani datum poroda (+ {GESTATION_DAYS} dana)</div>
+          <div style={{fontSize:18,fontWeight:700,color:"var(--text)"}}>{formatDate(birth.date)}</div>
+          <div style={{fontSize:13,marginTop:4,fontWeight:600,color:birth.days<0?"var(--red)":birth.days===0?"var(--green)":"var(--purple)"}}>
             {birth.days < 0 ? `⚠️ Kasni ${dayText(-birth.days)}` : birth.days === 0 ? "🐣 Danas!" : `Za ${dayText(birth.days)}`}
           </div>
         </div>
       )}
-      {!changed && done && sheep.sex !== "M" && <div style={{marginTop:10,fontSize:13,color:"#86efac"}}>✓ Poslije ovog parenja ojagnjila se {formatDate(done.date)}</div>}
+      {!changed && done && sheep.sex !== "M" && <div style={{marginTop:10,fontSize:13,color:"var(--green-2)"}}>✓ Poslije ovog parenja ojagnjila se {formatDate(done.date)}</div>}
     </div>
   );
 }
@@ -42,13 +42,13 @@ function LambingCard({ lambing: l, title, lambs = [], onOpen, children }) {
   return (
     <div style={S.purpleBox}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:8}}>
-        <span style={{background:"#302848",color:"#c4b5fd",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>🐣 Jagnjenje</span>
-        <span style={{fontSize:12,color:"#8fa394",flex:1}}>{formatDate(l.date)}</span>
+        <span style={{background:"var(--purple-border)",color:"var(--purple)",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:700}}>🐣 Jagnjenje</span>
+        <span style={{fontSize:12,color:"var(--label)",flex:1}}>{formatDate(l.date)}</span>
         {children}
       </div>
       <div style={{fontWeight:600,fontSize:15,marginBottom:4}}>{title}</div>
-      {l.ramName && l.ramName !== "Nepoznat" && <div style={{fontSize:12,color:"#7b9b82"}}>🐏 Ovan: {l.ramName}</div>}
-      {l.notes && <div style={{fontSize:12,color:"#a3c9ab",marginTop:4}}>{l.notes}</div>}
+      {l.ramName && l.ramName !== "Nepoznat" && <div style={{fontSize:12,color:"var(--label)"}}>🐏 Ovan: {l.ramName}</div>}
+      {l.notes && <div style={{fontSize:12,color:"var(--text-2)",marginTop:4}}>{l.notes}</div>}
       {lambs.length > 0 && (
         <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:8}}>
           {lambs.map(lamb => (

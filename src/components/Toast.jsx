@@ -1,5 +1,6 @@
 import { S } from "../utils/styles";
 
+// Boje su iste u oba izgleda: tamna poruka se dobro vidi i na svijetloj pozadini.
 // Kratka poruka. Uspjeh je dolje, greška gore (da ne prekrije dugme "Sačuvaj").
 export default function Toast({ type, text, undo, onClose }) {
   const isError = type === "error";

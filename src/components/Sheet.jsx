@@ -24,7 +24,7 @@ export default function Sheet({ title, subtitle, onClose, dirty, locked, childre
         <div style={G.sheetHdr}>
           <div>
             <div style={{fontFamily:TITLE_FONT,fontSize:18,fontWeight:700}}>{title}</div>
-            {subtitle && <div style={{fontSize:12,color:"#6b7c6e",marginTop:2}}>{subtitle}</div>}
+            {subtitle && <div style={{fontSize:12,color:"var(--muted)",marginTop:2}}>{subtitle}</div>}
           </div>
           {!locked && <button onClick={close} style={G.closeBtn} aria-label="Zatvori">✕</button>}
         </div>

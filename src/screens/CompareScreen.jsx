@@ -14,21 +14,21 @@ function Side({ label, sheep, photos, photo, onChangeSheep, onChoose }) {
   const { url } = usePhotoUrl(photo);
   return (
     <div role="group" aria-label={label} style={{flex:1,minWidth:0}}>
-      <button onClick={onChangeSheep} aria-label={`Promijeni ovcu: ${nameOf(sheep)}`} style={{display:"flex",alignItems:"center",gap:6,width:"100%",background:"#1c2620",border:"1px solid #2a3830",borderRadius:10,padding:6,color:"#e8ede9",fontFamily:"inherit",cursor:"pointer",textAlign:"left"}}>
+      <button onClick={onChangeSheep} aria-label={`Promijeni ovcu: ${nameOf(sheep)}`} style={{display:"flex",alignItems:"center",gap:6,width:"100%",background:"var(--card)",border:"1px solid var(--border)",borderRadius:10,padding:6,color:"var(--text)",fontFamily:"inherit",cursor:"pointer",textAlign:"left"}}>
         <SheepAvatar sheep={sheep} size={30} style={{borderRadius:7}}/>
         <span style={{flex:1,minWidth:0,fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nameOf(sheep)}</span>
-        <span aria-hidden="true" style={{color:"#7b9b82"}}>▾</span>
+        <span aria-hidden="true" style={{color:"var(--label)"}}>▾</span>
       </button>
-      <div style={{height:"46vh",marginTop:6,background:"#000",borderRadius:10,overflow:"hidden",display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <div style={{height:"46vh",marginTop:6,background:photo?"#000":"var(--soft)",borderRadius:10,overflow:"hidden",display:"flex",alignItems:"center",justifyContent:"center"}}>
         {photo ? <ZoomImage key={photo.id} src={url} alt={`${nameOf(sheep)}, ${formatDate(photo.date)}`}/> : <p style={G.empty}>Nema slika iz ovog pogleda.</p>}
       </div>
       <div style={{fontSize:12,textAlign:"center",padding:"6px 0",minHeight:48,lineHeight:1.5}}>
-        {photo && <>{formatDate(photo.date)}<br/><span style={{color:"#7b9b82"}}>{[sheep.birthDate && getAge(sheep.birthDate, photo.date), photo.view].filter(Boolean).join(" · ")}</span></>}
+        {photo && <>{formatDate(photo.date)}<br/><span style={{color:"var(--label)"}}>{[sheep.birthDate && getAge(sheep.birthDate, photo.date), photo.view].filter(Boolean).join(" · ")}</span></>}
       </div>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
         {photos.map(p => (
           <button key={p.id} aria-pressed={p.id === photo?.id} aria-label={`Izaberi sliku: ${formatDate(p.date)}`} onClick={() => onChoose(p.id)}
-            style={{aspectRatio:"1",padding:0,borderRadius:8,overflow:"hidden",background:"#243329",cursor:"pointer",border:`2px solid ${p.id===photo?.id?"#4ade80":"#2a3830"}`}}><Thumb photo={p}/></button>
+            style={{aspectRatio:"1",padding:0,borderRadius:8,overflow:"hidden",background:"var(--soft)",cursor:"pointer",border:`2px solid ${p.id===photo?.id?"var(--green)":"var(--border)"}`}}><Thumb photo={p}/></button>
         ))}
       </div>
     </div>

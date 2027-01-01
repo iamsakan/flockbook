@@ -41,20 +41,20 @@ export default function BatchMedicalPanel({ onClose }) {
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
           <div style={{...S.secTit,marginBottom:0}}>Odabrane ovce ({selected.length})</div>
           <div style={{display:"flex",gap:6}}>
-            <button onClick={() => setSelected(active.map(s => s.id))} style={{...smallBtn,background:"#243329",color:"#4ade80",border:"1px solid #2d4a35"}}>Sve</button>
-            <button onClick={() => setSelected([])} style={{...smallBtn,background:"#1c2620",color:"#8fa394",border:"1px solid #2a3830"}}>Nijedna</button>
+            <button onClick={() => setSelected(active.map(s => s.id))} style={{...smallBtn,background:"var(--soft)",color:"var(--green)",border:"1px solid var(--green-border)"}}>Sve</button>
+            <button onClick={() => setSelected([])} style={{...smallBtn,background:"var(--card)",color:"var(--label)",border:"1px solid var(--border)"}}>Nijedna</button>
           </div>
         </div>
         {active.map(s => {
           const sel = selected.includes(s.id);
           return (
-            <div key={s.id} role="checkbox" aria-checked={sel} aria-label={nameOf(s)} onClick={() => toggle(s.id)} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid #1e2a22",cursor:"pointer"}}>
-              <div style={{width:22,height:22,borderRadius:6,border:`2px solid ${sel?"#4ade80":"#2a3830"}`,background:sel?"#4ade80":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-                {sel && <span style={{color:"#0d1f14",fontSize:13,fontWeight:900}}>✓</span>}
+            <div key={s.id} role="checkbox" aria-checked={sel} aria-label={nameOf(s)} onClick={() => toggle(s.id)} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid var(--line)",cursor:"pointer"}}>
+              <div style={{width:22,height:22,borderRadius:6,border:`2px solid ${sel?"var(--green)":"var(--border)"}`,background:sel?"var(--green)":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                {sel && <span style={{color:"var(--on-green)",fontSize:13,fontWeight:900}}>✓</span>}
               </div>
               <div style={{flex:1}}>
                 <div style={{fontWeight:600,fontSize:14}}>{nameOf(s)}</div>
-                <div style={{fontSize:12,color:"#6b7c6e"}}>{s.name && s.tagNumber ? `#${s.tagNumber} · ` : ""}{s.breed}</div>
+                <div style={{fontSize:12,color:"var(--muted)"}}>{s.name && s.tagNumber ? `#${s.tagNumber} · ` : ""}{s.breed}</div>
               </div>
             </div>
           );

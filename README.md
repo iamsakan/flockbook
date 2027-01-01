@@ -46,6 +46,7 @@ src/
 ├── main.jsx          pokretanje
 ├── App.jsx           koji se ekran i prozor prikazuje
 ├── AppContext.jsx    podaci, save() i poruke za sve ekrane (useApp)
+├── index.css         sve boje: svijetli i tamni izgled
 ├── data/             SVE o čuvanju podataka
 │   ├── store.js      jedini ulaz: ekrani zovu samo ove funkcije
 │   ├── db.js         tabele u bazi (IndexedDB, biblioteka Dexie)
@@ -68,7 +69,7 @@ tests/                Playwright testovi
 | `sheep` | ovca zajedno s vaganjima, tretmanima, podsjetnicima i jagnjenjima |
 | `photos` | podaci o slici (datum, pogled, bilješka) i mala sličica |
 | `photoFiles` | velika slika (do 1600 px); učitava se tek kad se otvori |
-| `meta` | datum zadnje kopije, podaci o migraciji |
+| `meta` | datum zadnje kopije, izabrani izgled, podaci o migraciji |
 
 Pravila kojih se treba držati pri izmjenama:
 
@@ -77,6 +78,10 @@ Pravila kojih se treba držati pri izmjenama:
 3. Brisanje ovce i slike prvo upisuje samo oznaku `deletedAt`, da bi „Poništi“ radilo. Konačno se briše kasnije (`purgeDeleted`).
 4. Datumi su tekst `GGGG-MM-DD` po lokalnom vremenu. Današnji datum daje `today()`; ne koristiti `toISOString()`.
 5. Kad se mijenja oblik baze, u `db.js` se dodaje `db.version(2)`, a verzija 1 ostaje.
+
+### Izgled
+
+Početni izgled je svijetli. Tamni se bira u ⋯ → Postavke i važi samo na tom telefonu. Boje su promjenljive u `src/index.css` (npr. `--green`), a komponente ih koriste kao `var(--green)`. Nova boja se dodaje u oba spiska. Ako se mijenja `--bg`, istu boju treba upisati i u `src/utils/theme.js`, `index.html` i `vite.config.js`.
 
 ### Rezervna kopija
 

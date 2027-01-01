@@ -9,11 +9,13 @@ import { isOfflineReady } from "../utils/pwa";
 import { G, S } from "../utils/styles";
 
 function Row({ label, children }) {
-  return <div style={S.infoRow}><span style={{color:"#7b9b82"}}>{label}</span><span style={{fontWeight:500,textAlign:"right"}}>{children}</span></div>;
+  return <div style={S.infoRow}><span style={{color:"var(--label)"}}>{label}</span><span style={{fontWeight:500,textAlign:"right"}}>{children}</span></div>;
 }
 
+const THEMES = [["light", "☀️ Svijetli"], ["dark", "🌙 Tamni"]];
+
 export default function SettingsPanel({ onOpen, onClose }) {
-  const { sheep, photoCount, lastBackup, nameOf } = useApp();
+  const { sheep, photoCount, lastBackup, nameOf, theme, save } = useApp();
   const [storage, setStorage] = useState(null);
   const [offline, setOffline] = useState(null);
   useEffect(() => {
@@ -24,13 +26,22 @@ export default function SettingsPanel({ onOpen, onClose }) {
   return (
     <Sheet title="⚙️ Postavke" onClose={onClose}>
       <div style={S.sec}>
+        <div style={S.secTit}>Izgled</div>
+        <div style={{display:"flex",gap:8}}>
+          {THEMES.map(([name, label]) => (
+            <button key={name} aria-pressed={theme === name} onClick={() => save(() => store.saveTheme(name), { text: "Izgled je promijenjen" })}
+              style={{...S.tab(theme === name),flex:1,padding:"11px 14px"}}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div style={S.sec}>
         <div style={S.secTit}>Memorija telefona</div>
         <Row label="Broj ovaca">{sheep.length}</Row>
         <Row label="Broj slika">{photoCount}</Row>
         <Row label="Zauzeto">{storage ? formatSize(storage.usage) : "..."}</Row>
         <Row label="Dostupno aplikaciji">{storage ? formatSize(storage.quota) : "..."}</Row>
         <Row label="Zaštita od brisanja">{storage ? (storage.persisted ? "Uključena ✓" : "Nije odobrena") : "..."}</Row>
-        {storage && !storage.persisted && <p style={{fontSize:12,color:"#fbbf24",marginTop:8,lineHeight:1.5}}>
+        {storage && !storage.persisted && <p style={{fontSize:12,color:"var(--yellow)",marginTop:8,lineHeight:1.5}}>
           Telefon bi mogao obrisati podatke kad mu ponestane mjesta. Dodajte aplikaciju na početni ekran i redovno pravite rezervnu kopiju.
         </p>}
       </div>

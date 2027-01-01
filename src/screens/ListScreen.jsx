@@ -16,10 +16,10 @@ function Banner({ icon, title, text, onClick }) {
     <button onClick={onClick} style={S.banner}>
       <span aria-hidden="true" style={{fontSize:20}}>{icon}</span>
       <span style={{flex:1}}>
-        <span style={{display:"block",fontSize:13,fontWeight:600,color:"#fbbf24"}}>{title}</span>
-        <span style={{display:"block",fontSize:11,color:"#c9973f"}}>{text}</span>
+        <span style={{display:"block",fontSize:13,fontWeight:600,color:"var(--yellow)"}}>{title}</span>
+        <span style={{display:"block",fontSize:11,color:"var(--yellow-2)"}}>{text}</span>
       </span>
-      <span aria-hidden="true" style={{color:"#fbbf24",fontSize:16}}>›</span>
+      <span aria-hidden="true" style={{color:"var(--yellow)",fontSize:16}}>›</span>
     </button>
   );
 }
@@ -45,8 +45,8 @@ function SheepCard({ sheep, offspringCount, onOpen, onPhoto }) {
   return (
     <div role="button" aria-label={nameOf(sheep)} data-testid="ovca" style={S.card(hasAlert, sheep.status)} onClick={onOpen}>
       <div style={{position:"relative",flexShrink:0,cursor:photo?"zoom-in":"pointer"}} onClick={photo ? e => { e.stopPropagation(); onPhoto(photo); } : undefined}>
-        <SheepAvatar sheep={sheep} size={70} style={{border:"2px solid #2a3830"}}/>
-        {hasAlert && <span aria-hidden="true" style={{position:"absolute",top:-4,right:-4,background:"#fbbf24",color:"#111714",fontWeight:700,borderRadius:8,fontSize:10,width:16,height:16,display:"flex",alignItems:"center",justifyContent:"center"}}>!</span>}
+        <SheepAvatar sheep={sheep} size={70} style={{border:"2px solid var(--border)"}}/>
+        {hasAlert && <span aria-hidden="true" style={{position:"absolute",top:-4,right:-4,background:"var(--yellow)",color:"var(--bg)",fontWeight:700,borderRadius:8,fontSize:10,width:16,height:16,display:"flex",alignItems:"center",justifyContent:"center"}}>!</span>}
       </div>
       <div style={{flex:1,minWidth:0}}>
         <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
@@ -57,17 +57,17 @@ function SheepCard({ sheep, offspringCount, onOpen, onPhoto }) {
         <div style={{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap"}}>
           {sheep.breed && <span style={S.pill}>{sheep.breed}</span>}
           {sheep.status !== "Aktivna" && <span style={{background:ss.bg,color:ss.color,borderRadius:20,padding:"2px 8px",fontSize:11,fontWeight:600}}>{sheep.status}</span>}
-          <span style={{fontSize:12,color:"#6b7c6e"}}>{sheep.birthDate && getAge(sheep.birthDate)}</span>
-          {sheep.medicals.length > 0 && <span style={{fontSize:12,color:"#7dd3fc"}}>💉{sheep.medicals.length}</span>}
-          {pending > 0 && <span style={{fontSize:12,color:hasAlert?"#fbbf24":"#6b7c6e"}}>🔔{pending}</span>}
-          {offspringCount > 0 && <span style={{fontSize:12,color:"#c4b5fd"}}>👶{offspringCount}</span>}
+          <span style={{fontSize:12,color:"var(--muted)"}}>{sheep.birthDate && getAge(sheep.birthDate)}</span>
+          {sheep.medicals.length > 0 && <span style={{fontSize:12,color:"var(--blue)"}}>💉{sheep.medicals.length}</span>}
+          {pending > 0 && <span style={{fontSize:12,color:hasAlert?"var(--yellow)":"var(--muted)"}}>🔔{pending}</span>}
+          {offspringCount > 0 && <span style={{fontSize:12,color:"var(--purple)"}}>👶{offspringCount}</span>}
         </div>
       </div>
       <div style={{textAlign:"right",flexShrink:0}}>
         {latest ? <>
-          <div style={{fontWeight:700,fontSize:18,color:"#4ade80"}}>{String(latest.weight).replace(".", ",")}<span style={{fontSize:11}}>kg</span></div>
-          {diff !== null && <div style={{fontSize:11,color:diff>=0?"#4ade80":"#f87171"}}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1).replace(".", ",")}</div>}
-        </> : <div style={{fontSize:12,color:"#6b7c6e"}}>Nema težine</div>}
+          <div style={{fontWeight:700,fontSize:18,color:"var(--green)"}}>{String(latest.weight).replace(".", ",")}<span style={{fontSize:11}}>kg</span></div>
+          {diff !== null && <div style={{fontSize:11,color:diff>=0?"var(--green)":"var(--red)"}}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1).replace(".", ",")}</div>}
+        </> : <div style={{fontSize:12,color:"var(--muted)"}}>Nema težine</div>}
       </div>
     </div>
   );
@@ -104,7 +104,7 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
         <div><div style={S.title}>🐑 Moje ovce</div><div style={S.sub}>{sheepText(sheep.length)} u stadu</div></div>
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           <button onClick={() => onOpenPanel("reminders")} aria-label="Svi podsjetnici" style={S.iconBtn(alertCount > 0)}>
-            🔔{alertCount > 0 && <span style={{position:"absolute",top:-4,right:-4,background:"#f87171",color:"#fff",borderRadius:10,fontSize:10,fontWeight:700,padding:"1px 5px"}}>{alertCount}</span>}
+            🔔{alertCount > 0 && <span style={{position:"absolute",top:-4,right:-4,background:"var(--red)",color:"#fff",borderRadius:10,fontSize:10,fontWeight:700,padding:"1px 5px"}}>{alertCount}</span>}
           </button>
           <button onClick={() => onOpenPanel("menu")} style={S.iconBtn(false)} aria-label="Više akcija">⋯</button>
           <button style={S.addBtn} onClick={onAdd} aria-label="Dodaj ovcu">+</button>
@@ -113,10 +113,10 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
 
       <div style={{display:"flex",gap:6,padding:"14px 20px 0"}}>
         {boxes.map(b => (
-          <div key={b.label} style={{flex:1,minWidth:0,background:"#1c2620",border:"1px solid #2a3830",borderRadius:12,padding:"8px 7px 8px 9px"}}>
+          <div key={b.label} style={{flex:1,minWidth:0,background:"var(--card)",border:"1px solid var(--border)",borderRadius:12,padding:"8px 7px 8px 9px"}}>
             <div aria-hidden="true" style={{fontSize:16,marginBottom:2}}>{b.icon}</div>
-            <div style={{fontSize:18,fontWeight:700,color:"#4ade80"}}>{b.value}</div>
-            <div style={{fontSize:10,color:"#6b7c6e"}}>{b.label}</div>
+            <div style={{fontSize:18,fontWeight:700,color:"var(--green)"}}>{b.value}</div>
+            <div style={{fontSize:10,color:"var(--muted)"}}>{b.label}</div>
           </div>
         ))}
       </div>
@@ -136,7 +136,7 @@ export default function ListScreen({ filter, setFilter, onOpenSheep, onOpenPanel
           <div style={{textAlign:"center",padding:"50px 30px"}}>
             <div style={{fontSize:44,marginBottom:12}}>🐑</div>
             <div style={{fontSize:16,fontWeight:600}}>Stado je prazno</div>
-            <div style={{color:"#7b9b82",fontSize:14,lineHeight:1.5,marginTop:6}}>Dodajte prvu ovcu ili uvezite rezervnu kopiju.</div>
+            <div style={{color:"var(--label)",fontSize:14,lineHeight:1.5,marginTop:6}}>Dodajte prvu ovcu ili uvezite rezervnu kopiju.</div>
             <button style={{...G.saveBtn,marginTop:18}} onClick={onAdd}>+ Dodaj prvu ovcu</button>
             <button style={{...G.blueBtn,width:"100%",marginTop:10}} onClick={() => onOpenPanel("import")}>Uvezi rezervnu kopiju</button>
             {!isInstalled() && <button style={{...G.cancelBtn,marginTop:10}} onClick={() => onOpenPanel("install")}>📲 Prvo dodajte aplikaciju na početni ekran</button>}

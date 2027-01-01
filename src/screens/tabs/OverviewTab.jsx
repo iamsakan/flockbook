@@ -7,19 +7,19 @@ import { kgText } from "../../utils/numbers";
 import { G, S } from "../../utils/styles";
 
 function InfoRow({ label, value }) {
-  return <div style={S.infoRow}><span style={{color:"#7b9b82"}}>{label}</span><span style={{color:"#e8ede9",fontWeight:500,textAlign:"right"}}>{value}</span></div>;
+  return <div style={S.infoRow}><span style={{color:"var(--label)"}}>{label}</span><span style={{color:"var(--text)",fontWeight:500,textAlign:"right"}}>{value}</span></div>;
 }
 
 function ParentRow({ label, parent, unknown, color, onOpen, onEdit }) {
   const { nameOf } = useApp();
   return (
     <div style={S.infoRow}>
-      <span style={{color:"#7b9b82"}}>{label}</span>
+      <span style={{color:"var(--label)"}}>{label}</span>
       <div style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
         {parent ? <>
           <SheepAvatar sheep={parent} size={28} style={{borderRadius:6}}/>
           <button style={{background:"none",border:"none",padding:"6px 0",fontFamily:"inherit",fontSize:14,textAlign:"right",color,fontWeight:600,cursor:"pointer"}} onClick={() => onOpen(parent.id)}>{nameOf(parent)} →</button>
-        </> : <span style={{color:"#6b7c6e"}}>{unknown}</span>}
+        </> : <span style={{color:"var(--muted)"}}>{unknown}</span>}
         <button onClick={onEdit} aria-label={`Uredi: ${label}`} style={S.editBtn(color)}>Uredi</button>
       </div>
     </div>
@@ -57,10 +57,10 @@ export default function OverviewTab({ sheep, offspring, onOpen, onPickParent, on
       <InfoRow label="Potomci u stadu" value={offspring.length}/>
 
       <div style={{...S.secTit,marginTop:16}}>Roditelji</div>
-      <ParentRow label="Majka" unknown="Nepoznata" color="#86efac" parent={sheepById.get(sheep.motherId)} onOpen={onOpen} onEdit={() => onPickParent("mother")}/>
-      <ParentRow label="Otac" unknown="Nepoznat" color="#7dd3fc" parent={sheepById.get(sheep.fatherId)} onOpen={onOpen} onEdit={() => onPickParent("father")}/>
+      <ParentRow label="Majka" unknown="Nepoznata" color="var(--green-2)" parent={sheepById.get(sheep.motherId)} onOpen={onOpen} onEdit={() => onPickParent("mother")}/>
+      <ParentRow label="Otac" unknown="Nepoznat" color="var(--blue)" parent={sheepById.get(sheep.fatherId)} onOpen={onOpen} onEdit={() => onPickParent("father")}/>
 
-      {sheep.notes && <div style={{marginTop:16,background:"#192219",borderRadius:10,padding:12,fontSize:13,color:"#a3c9ab",lineHeight:1.5,whiteSpace:"pre-line",overflowWrap:"anywhere"}}>📝 {sheep.notes}</div>}
+      {sheep.notes && <div style={{marginTop:16,background:"var(--card-soft)",borderRadius:10,padding:12,fontSize:13,color:"var(--text-2)",lineHeight:1.5,whiteSpace:"pre-line",overflowWrap:"anywhere"}}>📝 {sheep.notes}</div>}
 
       {sheep.status === "Prodana" && (
         <div style={{marginTop:16}}>
@@ -74,9 +74,9 @@ export default function OverviewTab({ sheep, offspring, onOpen, onPickParent, on
         </div>
       )}
 
-      <div style={{marginTop:28,borderTop:"1px solid #1e2a22",paddingTop:16,paddingBottom:8}}>
-        <button onClick={remove} style={{background:"#2d1212",color:"#f87171",border:"1px solid #5c1a1a",borderRadius:12,padding:"12px 0",fontSize:14,fontWeight:600,cursor:"pointer",width:"100%"}}>🗑️ Obriši ovcu</button>
-        <div style={{fontSize:11,color:"#6b7c6e",textAlign:"center",marginTop:6}}>Briše sve podatke ove ovce</div>
+      <div style={{marginTop:28,borderTop:"1px solid var(--line)",paddingTop:16,paddingBottom:8}}>
+        <button onClick={remove} style={{background:"var(--red-bg)",color:"var(--red)",border:"1px solid var(--red-border)",borderRadius:12,padding:"12px 0",fontSize:14,fontWeight:600,cursor:"pointer",width:"100%"}}>🗑️ Obriši ovcu</button>
+        <div style={{fontSize:11,color:"var(--muted)",textAlign:"center",marginTop:6}}>Briše sve podatke ove ovce</div>
       </div>
     </div>
   );

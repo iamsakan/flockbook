@@ -55,17 +55,17 @@ export default function RemindersTab({ sheep }) {
             <div style={{display:"flex",alignItems:"flex-start",gap:4}}>
               <button role="checkbox" aria-checked={r.done} aria-label={`Završeno: ${r.title}`} onClick={() => toggle(r)}
                 style={{background:"transparent",border:"none",padding:10,margin:"-10px 0 -10px -10px",cursor:"pointer",flexShrink:0}}>
-                <span style={{width:22,height:22,borderRadius:6,border:`2px solid ${r.done?"#4ade80":"#6b7c6e"}`,background:r.done?"#4ade80":"transparent",display:"flex",alignItems:"center",justifyContent:"center",color:"#0d1f14",fontSize:13,fontWeight:900}}>{r.done && "✓"}</span>
+                <span style={{width:22,height:22,borderRadius:6,border:`2px solid ${r.done?"var(--green)":"var(--muted)"}`,background:r.done?"var(--green)":"transparent",display:"flex",alignItems:"center",justifyContent:"center",color:"var(--on-green)",fontSize:13,fontWeight:900}}>{r.done && "✓"}</span>
               </button>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                  <div style={{fontWeight:600,fontSize:14,textDecoration:r.done?"line-through":"none",color:r.done?"#6b7c6e":"#e8ede9"}}>{r.title}</div>
+                  <div style={{fontWeight:600,fontSize:14,textDecoration:r.done?"line-through":"none",color:r.done?"var(--muted)":"var(--text)"}}>{r.title}</div>
                   <span style={{background:us.badgeBg,color:us.badge,border:`1px solid ${us.border}`,borderRadius:6,padding:"2px 7px",fontSize:10,fontWeight:700,flexShrink:0,marginLeft:6}}>{us.label}</span>
                 </div>
-                <div style={{display:"flex",gap:8,marginTop:4,flexWrap:"wrap",fontSize:11,color:"#6b7c6e"}}>
-                  <span style={{color:"#7b9b82"}}>{r.type}</span>
+                <div style={{display:"flex",gap:8,marginTop:4,flexWrap:"wrap",fontSize:11,color:"var(--muted)"}}>
+                  <span style={{color:"var(--label)"}}>{r.type}</span>
                   <span>· {formatDate(r.dueDate)}</span>
-                  {!r.done && <span style={{color:d<0?"#f87171":d<=7?"#fbbf24":"#6b7c6e"}}>· {d < 0 ? `${-d} d kasni` : d === 0 ? "Danas!" : `za ${d} d`}</span>}
+                  {!r.done && <span style={{color:d<0?"var(--red)":d<=7?"var(--yellow)":"var(--muted)"}}>· {d < 0 ? `${-d} d kasni` : d === 0 ? "Danas!" : `za ${d} d`}</span>}
                 </div>
               </div>
               <RecordActions label={r.title} onEdit={() => setEditing(r.id)} onDelete={() => remove(r, r.title)}/>

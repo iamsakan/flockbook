@@ -70,7 +70,7 @@ export default function SheepFormScreen({ sheep, onClose }) {
             <TextField label="Boja / oznake" placeholder="npr. Crna, bijela tačka na čelu" value={form.color} onChange={set("color")}/>
             <TextField label="Bilješke" type="long" placeholder="Bilješke..." value={form.notes} onChange={set("notes")}/>
             {!isNew && <SelectField label="Status" value={form.status} onChange={set("status")} options={STATUS_OPTIONS}/>}
-            <div style={{borderTop:"1px solid #2a3830",paddingTop:14,marginTop:2,display:"grid",gap:10}}>
+            <div style={{borderTop:"1px solid var(--border)",paddingTop:14,marginTop:2,display:"grid",gap:10}}>
               <div style={{...S.secTit,marginBottom:0}}>Roditelji (opcionalno)</div>
               <ParentSelectButton label="Majka" parent={sheepById.get(form.motherId)} placeholder="Odaberite majku..." onClick={() => setPicking("mother")}/>
               <ParentSelectButton label="Otac" parent={sheepById.get(form.fatherId)} placeholder="Odaberite oca..." onClick={() => setPicking("father")}/>

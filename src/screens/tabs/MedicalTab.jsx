@@ -49,12 +49,12 @@ export default function MedicalTab({ sheep }) {
         <div key={m.id} style={S.medCard}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:6}}>
             <span style={S.medType(m.type)}>{m.type}</span>
-            <span style={{fontSize:12,color:"#8fa394",flex:1}}>{formatDate(m.date)}</span>
+            <span style={{fontSize:12,color:"var(--label)",flex:1}}>{formatDate(m.date)}</span>
             <RecordActions label={m.name} onEdit={() => setEditing(m.id)} onDelete={() => remove(m, `${m.name}, ${formatDate(m.date)}`)}/>
           </div>
           <div style={{fontWeight:600,fontSize:15,marginBottom:2}}>{m.name}</div>
-          {m.vet && <div style={{fontSize:12,color:"#7b9b82"}}>👨‍⚕️ {m.vet}</div>}
-          {m.notes && <div style={{fontSize:12,color:"#a3c9ab",marginTop:4}}>{m.notes}</div>}
+          {m.vet && <div style={{fontSize:12,color:"var(--label)"}}>👨‍⚕️ {m.vet}</div>}
+          {m.notes && <div style={{fontSize:12,color:"var(--text-2)",marginTop:4}}>{m.notes}</div>}
         </div>
       ))}
     </div>
